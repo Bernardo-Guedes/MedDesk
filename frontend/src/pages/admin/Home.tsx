@@ -2,6 +2,7 @@ import CardGraph from "@/components/CardGraph";
 import CardConsultasRealizadas from "@/components/CardConsultasRealizadas";
 import CardStat from "@/components/CardStat";
 import ListItem from "@/components/ListItem";
+import PageHeading from "@/components/PageHeading";
 import BadgeCategoria, { type CategoriaProfissional } from "@/components/ui/BadgeCategoria";
 import SelectFiltro from "@/components/ui/SelectFiltro";
 import { ChartColumn } from "lucide-react"
@@ -36,10 +37,7 @@ function Home() {
 
   return (
     <div className="flex min-h-full flex-col lg:h-full lg:min-h-0">
-      <div className="bg-white p-5 flex gap-3 items-center text-3xl font-medium text-principal">
-        <ChartColumn  size={40} />
-        Dashboard
-      </div>
+      <PageHeading icon={ChartColumn} title="Dashboard" />
       <div className="grid flex-1 items-start gap-4 lg:min-h-0 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="min-w-0 lg:self-stretch lg:overflow-y-auto">
           <div className="mx-5 mt-8 grid items-start gap-4 sm:grid-cols-2 md:mx-8">

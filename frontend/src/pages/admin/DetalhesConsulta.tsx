@@ -1,5 +1,6 @@
 import { Stethoscope } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router";
+import PageHeading from "@/components/PageHeading";
 import InfoField from "@/components/ui/InfoField";
 import { DangerButton, PrimaryButton } from "@/components/ui/button";
 
@@ -13,10 +14,7 @@ function DetalhesConsulta() {
 
   return (
     <div>
-      <div className="flex items-center gap-3 bg-white p-5 text-3xl font-medium text-principal">
-        <Stethoscope size={40} aria-hidden="true" />
-        <h1>Detalhes da Consulta</h1>
-      </div>
+      <PageHeading icon={Stethoscope} title="Detalhes da Consulta" />
 
       {/* Dados de exemplo do paciente e da consulta. */}
       <div className="mx-auto flex max-w-4xl flex-col gap-6 p-5 md:p-8">

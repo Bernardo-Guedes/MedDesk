@@ -7,7 +7,6 @@ import {
   BedDouble,
   ListChecks,
   CalendarDays,
-  Stethoscope,
 } from "lucide-react";
 
 import { NavLink } from "react-router";
@@ -16,7 +15,6 @@ function Sidebar({ profissional = false }: { profissional?: boolean }) {
   const links = profissional ? [
     { to: "/profissional-saude", label: "Início", icon: House, end: true },
     { to: "/profissional-saude/agenda", label: "Agenda", icon: CalendarDays },
-    { to: "/profissional-saude/nova-consulta", label: "Nova Consulta", icon: Stethoscope },
     { to: "/profissional-saude/perfil", label: "Perfil", icon: User },
   ] : [
     { to: "/admin", label: "Início", icon: House, end: true },
@@ -32,8 +30,8 @@ function Sidebar({ profissional = false }: { profissional?: boolean }) {
   ];
 
   return (
-    <aside className="h-full">
-      <div className="bg-superficie p-5 h-full overflow-y-auto">
+    <aside className="h-full w-64 max-w-[45vw] shrink-0">
+      <div className="h-full overflow-y-auto bg-superficie px-2 py-5 sm:px-5">
         <ul className="flex flex-col gap-3 text-lg font-semibold">
           {links.map(({ to, label, icon: Icon, end }) => (
             <li key={label}>
@@ -41,15 +39,15 @@ function Sidebar({ profissional = false }: { profissional?: boolean }) {
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `flex items-center gap-2 rounded-lg p-3 transition-colors ${
+                  `flex items-center gap-2 rounded-lg p-2 transition-colors sm:p-3 ${
                     isActive
                       ? "bg-blue-100 text-blue-700"
                       : "text-gray-600 hover:bg-gray-100"
                   }`
                 }
               >
-                <Icon size={20} />
-                <span>{label}</span>
+                <Icon size={20} className="shrink-0" />
+                <span className="min-w-0 wrap-break-word">{label}</span>
               </NavLink> : (
                 <span
                   aria-disabled="true"

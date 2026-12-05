@@ -2,6 +2,7 @@ import { useState } from "react";
 import { UserRound } from "lucide-react";
 import { useNavigate } from "react-router";
 import HistoryEntry from "@/components/HistoryEntry";
+import PageHeading from "@/components/PageHeading";
 import PatientHeader from "@/components/PatientHeader";
 import InfoField from "@/components/ui/InfoField";
 import { DangerButton, PrimaryButton } from "@/components/ui/button";
@@ -43,10 +44,7 @@ function DetalhesPaciente() {
 
   return (
     <div>
-      <div className="flex items-center gap-3 bg-white p-5 text-3xl font-medium text-principal">
-        <UserRound size={40} aria-hidden="true" />
-        <h1>Detalhes do Paciente</h1>
-      </div>
+      <PageHeading icon={UserRound} title="Detalhes do Paciente" />
 
       <div className="mx-auto flex max-w-5xl flex-col gap-8 p-5 md:p-8">
         <div>

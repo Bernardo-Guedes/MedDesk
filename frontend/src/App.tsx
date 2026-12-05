@@ -15,7 +15,6 @@ import DetalhesQuarto from "./pages/admin/DetalhesQuarto";
 import HomeProfissional from "./pages/profissionalSaude/Home";
 import PerfilProfissional from "./pages/profissionalSaude/Perfil";
 import Agenda from "./pages/profissionalSaude/Agenda";
-import NovaConsulta from "./pages/profissionalSaude/NovaConsulta";
 
 function Pagina({ titulo, children }: { titulo: string; children: ReactNode }) {
   useEffect(() => {
@@ -52,7 +51,6 @@ function App() {
         <Route path="/profissional-saude" element={<Pagina titulo="Dashboard"><HomeProfissional /></Pagina>} />
         <Route path="/profissional-saude/perfil" element={<Pagina titulo="Perfil"><PerfilProfissional /></Pagina>} />
         <Route path="/profissional-saude/agenda" element={<Pagina titulo="Agenda"><Agenda /></Pagina>} />
-        <Route path="/profissional-saude/nova-consulta" element={<Pagina titulo="Nova Consulta"><NovaConsulta /></Pagina>} />
         <Route path="/profissional-saude/consultas/:consultaId" element={<Pagina titulo="Detalhes da Consulta"><DetalhesConsulta /></Pagina>} />
       </Route>
     </Routes>

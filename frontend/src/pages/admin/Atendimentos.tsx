@@ -2,6 +2,8 @@ import { useState } from "react";
 import { ClipboardList } from "lucide-react";
 import { Link } from "react-router";
 import ListItem from "@/components/ListItem";
+import FilterPanel from "@/components/FilterPanel";
+import PageHeading from "@/components/PageHeading";
 import SelectFiltro from "@/components/ui/SelectFiltro";
 import SeletorOpcoes from "@/components/ui/SeletorOpcoes";
 import StatusAtendimento, { type TipoStatusAtendimento } from "@/components/ui/StatusAtendimento";
@@ -127,12 +129,9 @@ function Atendimentos() {
 
   return (
     <div>
-      <div className="flex items-center gap-3 bg-white p-5 text-3xl font-medium text-principal">
-        <ClipboardList size={40} aria-hidden="true" />
-        <h1>Atendimentos</h1>
-      </div>
+      <PageHeading icon={ClipboardList} title="Atendimentos" />
       <div className="mx-5 my-8 md:mx-8">
-        <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <FilterPanel>
           <SeletorOpcoes
             nome="tipo-atendimento"
             rotulo="Tipo de atendimento"
@@ -202,7 +201,7 @@ function Atendimentos() {
               </div>
             )}
           </div>
-        </div>
+        </FilterPanel>
         {filtrados.length ? (
           <ul className="flex flex-col gap-3" aria-label="Lista de atendimentos">
             {filtrados.map((atendimento) => {
