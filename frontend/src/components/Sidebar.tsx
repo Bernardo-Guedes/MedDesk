@@ -7,6 +7,7 @@ import {
   BedDouble,
   ListChecks,
   CalendarDays,
+  Scissors,
 } from "lucide-react";
 
 import { NavLink } from "react-router";
@@ -21,6 +22,7 @@ function Sidebar({ profissional = false }: { profissional?: boolean }) {
     { to: "/admin/pacientes", label: "Pacientes", icon: User },
     { to: "/admin/profissionais", label: "Profissionais", icon: UserShield },
     { to: "/admin/internacoes", label: "Quartos", icon: BedDouble },
+    { to: "/admin/salas-cirurgicas", label: "Salas Cirúrgicas", icon: Scissors },
     { to: "/admin/atendimentos", label: "Atendimentos", icon: ListChecks, end: true },
     {
       to: "/admin/atendimentos/novo",

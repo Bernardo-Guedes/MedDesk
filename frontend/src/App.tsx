@@ -7,6 +7,8 @@ import Home from "./pages/admin/Home";
 import Pacientes from "./pages/admin/Pacientes";
 import Profissionais from "./pages/admin/Profissionais";
 import Internacoes from "./pages/admin/Internacoes";
+import SalasCirurgicas from "./pages/admin/SalasCirurgicas";
+import DetalhesSalaCirurgica from "./pages/admin/DetalhesSalaCirurgica";
 import Atendimentos from "./pages/admin/Atendimentos";
 import CriarAtendimento from "./pages/admin/CriarAtendimento";
 import DetalhesConsulta from "./pages/admin/DetalhesConsulta";
@@ -36,6 +38,11 @@ function App() {
         />
         <Route path="/admin/profissionais" element={<Pagina titulo="Profissionais"><Profissionais /></Pagina>} />
         <Route path="/admin/internacoes" element={<Pagina titulo="Quartos"><Internacoes /></Pagina>} />
+        <Route path="/admin/salas-cirurgicas" element={<Pagina titulo="Salas Cirúrgicas"><SalasCirurgicas /></Pagina>} />
+        <Route
+          path="/admin/salas-cirurgicas/:numeroSala"
+          element={<Pagina titulo="Cirurgias da Sala"><DetalhesSalaCirurgica /></Pagina>}
+        />
         <Route path="/admin/internacoes/quartos/:numeroQuarto" element={<Pagina titulo="Detalhes do Quarto"><DetalhesQuarto /></Pagina>} />
         <Route path="/admin/atendimentos" element={<Pagina titulo="Atendimentos"><Atendimentos /></Pagina>} />
         <Route
