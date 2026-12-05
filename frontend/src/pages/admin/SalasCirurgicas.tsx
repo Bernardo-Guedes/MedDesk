@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronRight, Scissors } from "lucide-react";
+import { CalendarDays, ChevronRight, Scissors } from "lucide-react";
 import { Link } from "react-router";
 import FilterPanel from "@/components/FilterPanel";
 import PageHeading from "@/components/PageHeading";
@@ -37,21 +37,30 @@ function SalasCirurgicas() {
             <li key={sala.numero}>
               <Link
                 to={`/admin/salas-cirurgicas/${sala.numero}`}
-                className={`flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 border-l-4 bg-white p-4 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principal ${
-                  sala.emUso ? "border-l-amber-500" : "border-l-emerald-500"
-                }`}
+                className="flex h-full flex-col gap-4 rounded-2xl bg-white p-5 shadow-md shadow-slate-900/10 transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principal"
               >
-                <span className="flex flex-col">
-                  <span className="text-lg font-semibold text-slate-800">Sala {sala.numero}</span>
-                  <span className="text-sm text-slate-600">{sala.andar}º andar</span>
-                </span>
-                <span className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-principal">
+                      <Scissors size={22} aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h2 className="text-lg font-semibold text-slate-800">Sala {sala.numero}</h2>
+                      <p className="text-sm text-slate-600">{sala.andar}º andar</p>
+                    </div>
+                  </div>
                   <StatusAtendimento
                     texto={sala.emUso ? "Em uso" : "Disponível"}
                     status={sala.emUso ? "emAndamento" : "concluida"}
                   />
-                  <ChevronRight size={18} aria-hidden="true" />
-                </span>
+                </div>
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm font-medium text-slate-700">
+                  <span className="flex items-center gap-2">
+                    <CalendarDays size={18} aria-hidden="true" className="shrink-0 text-principal" />
+                    {sala.cirurgias.length === 1 ? "1 cirurgia agendada" : `${sala.cirurgias.length} cirurgias agendadas`}
+                  </span>
+                  <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-slate-500" />
+                </div>
               </Link>
             </li>
           ))}
