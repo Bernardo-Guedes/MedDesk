@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { CalendarCheck } from "lucide-react";
 import CardStat from "@/components/CardStat";
 import SelectFiltro from "@/components/ui/SelectFiltro";
 
@@ -37,7 +38,7 @@ function CardConsultasRealizadas({ totais }: CardConsultasRealizadasProps) {
         }}
         opcoes={opcoes}
       />
-      <CardStat titulo={titulos[periodo]} numero={totais[periodo]} texto="Consultas concluídas" />
+      <CardStat titulo={titulos[periodo]} numero={totais[periodo]} texto="Consultas concluídas" icone={CalendarCheck} />
     </div>
   );
 }

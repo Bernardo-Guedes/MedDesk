@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BedDouble } from "lucide-react";
-import { Link, useParams } from "react-router";
-import { DangerButton } from "@/components/ui/button";
+import { useNavigate, useParams } from "react-router";
+import { DangerButton, PrimaryButton } from "@/components/ui/button";
 import StatusAtendimento from "@/components/ui/StatusAtendimento";
 
 interface Quarto {
@@ -82,6 +82,7 @@ function ConteudoQuarto({ quarto }: { quarto: Quarto }) {
 
 function DetalhesQuarto() {
   const { numeroQuarto } = useParams();
+  const navigate = useNavigate();
   const quarto = quartos.find((item) => String(item.numero) === numeroQuarto);
 
   return (
@@ -90,7 +91,10 @@ function DetalhesQuarto() {
         <BedDouble size={40} aria-hidden="true" />
         <h1>{quarto ? `Quarto ${quarto.numero}` : "Detalhes do Quarto"}</h1>
       </div>
-      <div className="mx-auto max-w-5xl p-5 md:p-8">
+      <div className="mx-auto flex max-w-5xl flex-col gap-8 p-5 md:p-8">
+        <div>
+          <PrimaryButton texto="Voltar" onClick={() => navigate("/admin/internacoes")} />
+        </div>
         <section className="rounded-2xl bg-white p-6 shadow-sm md:p-8">
           {quarto ? (
             <ConteudoQuarto key={quarto.numero} quarto={quarto} />
@@ -102,9 +106,6 @@ function DetalhesQuarto() {
               </p>
             </>
           )}
-          <Link to="/admin/internacoes" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-principal px-6 py-3 font-semibold text-white transition-colors hover:bg-principal-hover">
-            Voltar para Quartos
-          </Link>
         </section>
       </div>
     </div>
