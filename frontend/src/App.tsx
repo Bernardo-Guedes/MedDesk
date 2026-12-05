@@ -1,64 +1,74 @@
-import { Routes, Route } from "react-router";
-import { useEffect, type ReactNode } from "react";
+import { Route, Routes } from "react-router";
+import { BedDouble, CalendarDays, FilePlusCorner, House, ListChecks, Scissors, User, UserShield } from "lucide-react";
+import EstruturaPrincipal from "@/components/estrutura/EstruturaPrincipal";
+import Pagina from "@/components/estrutura/Pagina";
+import DashboardAdmin from "@/admin/pages/DashboardAdmin";
+import Pacientes from "@/admin/pages/Pacientes";
+import Profissionais from "@/admin/pages/Profissionais";
+import Internacoes from "@/admin/pages/Internacoes";
+import SalasCirurgicas, { DetalhesSalaCirurgica } from "@/admin/pages/SalasCirurgicas";
+import Atendimentos from "@/admin/pages/Atendimentos";
+import CriarAtendimento from "@/admin/pages/CriarAtendimento";
+import DetalhesConsulta from "@/pages/DetalhesConsulta";
+import DetalhesPaciente from "@/admin/pages/DetalhesPaciente";
+import DetalhesQuarto from "@/admin/pages/DetalhesQuarto";
+import DashboardProfissional from "@/profissional-saude/pages/DashboardProfissional";
+import PerfilProfissional from "@/profissional-saude/pages/Perfil";
+import Agenda from "@/profissional-saude/pages/Agenda";
 
-import MainLayout from "./layouts/MainLayout";
+// DADOS DE EXEMPLO — Identidades exibidas no cabeçalho de cada perfil.
+const adminExemplo = { nome: "Ana Souza", cargo: "Secretária/Recepção" };
+const profissionalExemplo = { nome: "Dr. Carlos Sales", cargo: "Pediatra" };
 
-import Home from "./pages/admin/Home";
-import Pacientes from "./pages/admin/Pacientes";
-import Profissionais from "./pages/admin/Profissionais";
-import Internacoes from "./pages/admin/Internacoes";
-import SalasCirurgicas from "./pages/admin/SalasCirurgicas";
-import DetalhesSalaCirurgica from "./pages/admin/DetalhesSalaCirurgica";
-import Atendimentos from "./pages/admin/Atendimentos";
-import CriarAtendimento from "./pages/admin/CriarAtendimento";
-import DetalhesConsulta from "./pages/admin/DetalhesConsulta";
-import DetalhesPaciente from "./pages/admin/DetalhesPaciente";
-import DetalhesQuarto from "./pages/admin/DetalhesQuarto";
-import HomeProfissional from "./pages/profissionalSaude/Home";
-import PerfilProfissional from "./pages/profissionalSaude/Perfil";
-import Agenda from "./pages/profissionalSaude/Agenda";
+const menuAdmin = [
+  { to: "/admin", label: "Início", icon: House, end: true },
+  { to: "/admin/pacientes", label: "Pacientes", icon: User },
+  { to: "/admin/profissionais", label: "Profissionais", icon: UserShield },
+  { to: "/admin/internacoes", label: "Quartos", icon: BedDouble },
+  { to: "/admin/salas-cirurgicas", label: "Salas Cirúrgicas", icon: Scissors },
+  { to: "/admin/atendimentos", label: "Atendimentos", icon: ListChecks, end: true },
+  { to: "/admin/atendimentos/novo", label: "Criar Atendimento", icon: FilePlusCorner },
+];
 
-function Pagina({ titulo, children }: { titulo: string; children: ReactNode }) {
-  useEffect(() => {
-    document.title = `MedDesk | ${titulo}`;
-  }, [titulo]);
+const menuProfissional = [
+  { to: "/profissional-saude", label: "Início", icon: House, end: true },
+  { to: "/profissional-saude/agenda", label: "Agenda", icon: CalendarDays },
+  { to: "/profissional-saude/perfil", label: "Perfil", icon: User },
+];
 
-  return children;
-}
+const rotasAdmin = [
+  { path: "/admin/", titulo: "Dashboard", Componente: DashboardAdmin },
+  { path: "/admin/pacientes", titulo: "Pacientes", Componente: Pacientes },
+  { path: "/admin/pacientes/1", titulo: "Detalhes do Paciente", Componente: DetalhesPaciente },
+  { path: "/admin/profissionais", titulo: "Profissionais", Componente: Profissionais },
+  { path: "/admin/internacoes", titulo: "Quartos", Componente: Internacoes },
+  { path: "/admin/salas-cirurgicas", titulo: "Salas Cirúrgicas", Componente: SalasCirurgicas },
+  { path: "/admin/salas-cirurgicas/:numeroSala", titulo: "Cirurgias da Sala", Componente: DetalhesSalaCirurgica },
+  { path: "/admin/internacoes/quartos/:numeroQuarto", titulo: "Detalhes do Quarto", Componente: DetalhesQuarto },
+  { path: "/admin/atendimentos", titulo: "Atendimentos", Componente: Atendimentos },
+  { path: "/admin/atendimentos/novo", titulo: "Novo Atendimento", Componente: CriarAtendimento },
+  { path: "/admin/consultas/:consultaId", titulo: "Detalhes da Consulta", Componente: DetalhesConsulta },
+];
+
+const rotasProfissional = [
+  { path: "/profissional-saude", titulo: "Dashboard", Componente: DashboardProfissional },
+  { path: "/profissional-saude/perfil", titulo: "Perfil", Componente: PerfilProfissional },
+  { path: "/profissional-saude/agenda", titulo: "Agenda", Componente: Agenda },
+  { path: "/profissional-saude/consultas/:consultaId", titulo: "Detalhes da Consulta", Componente: DetalhesConsulta },
+];
 
 function App() {
   return (
     <Routes>
-      <Route element={<MainLayout />}>
-        <Route path="/admin/" element={<Pagina titulo="Dashboard"><Home /></Pagina>} />
-        <Route path="/admin/pacientes" element={<Pagina titulo="Pacientes"><Pacientes /></Pagina>} />
-        <Route
-          path="/admin/pacientes/1"
-          element={<Pagina titulo="Detalhes do Paciente"><DetalhesPaciente /></Pagina>}
-        />
-        <Route path="/admin/profissionais" element={<Pagina titulo="Profissionais"><Profissionais /></Pagina>} />
-        <Route path="/admin/internacoes" element={<Pagina titulo="Quartos"><Internacoes /></Pagina>} />
-        <Route path="/admin/salas-cirurgicas" element={<Pagina titulo="Salas Cirúrgicas"><SalasCirurgicas /></Pagina>} />
-        <Route
-          path="/admin/salas-cirurgicas/:numeroSala"
-          element={<Pagina titulo="Cirurgias da Sala"><DetalhesSalaCirurgica /></Pagina>}
-        />
-        <Route path="/admin/internacoes/quartos/:numeroQuarto" element={<Pagina titulo="Detalhes do Quarto"><DetalhesQuarto /></Pagina>} />
-        <Route path="/admin/atendimentos" element={<Pagina titulo="Atendimentos"><Atendimentos /></Pagina>} />
-        <Route
-          path="/admin/atendimentos/novo"
-          element={<Pagina titulo="Novo Atendimento"><CriarAtendimento /></Pagina>}
-        />
-        <Route
-          path="/admin/consultas/:consultaId"
-          element={<Pagina titulo="Detalhes da Consulta"><DetalhesConsulta /></Pagina>}
-        />
+      <Route element={<EstruturaPrincipal {...adminExemplo} links={menuAdmin} />}>
+        {rotasAdmin.map(({ path, titulo, Componente }) => (
+          <Route key={path} path={path} element={<Pagina titulo={titulo}><Componente /></Pagina>} />
+        ))}
       </Route>
-      <Route element={<MainLayout profissional />}>
-        <Route path="/profissional-saude" element={<Pagina titulo="Dashboard"><HomeProfissional /></Pagina>} />
-        <Route path="/profissional-saude/perfil" element={<Pagina titulo="Perfil"><PerfilProfissional /></Pagina>} />
-        <Route path="/profissional-saude/agenda" element={<Pagina titulo="Agenda"><Agenda /></Pagina>} />
-        <Route path="/profissional-saude/consultas/:consultaId" element={<Pagina titulo="Detalhes da Consulta"><DetalhesConsulta /></Pagina>} />
+      <Route element={<EstruturaPrincipal {...profissionalExemplo} links={menuProfissional} />}>
+        {rotasProfissional.map(({ path, titulo, Componente }) => (
+          <Route key={path} path={path} element={<Pagina titulo={titulo}><Componente /></Pagina>} />
+        ))}
       </Route>
     </Routes>
   );
