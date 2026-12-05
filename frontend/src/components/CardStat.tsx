@@ -3,8 +3,9 @@ import type { LucideIcon } from "lucide-react";
 interface CardStatProps {
   titulo: string;
   numero: string;
-  texto: string;
+  texto?: string;
   icone: LucideIcon;
+  compacto?: boolean;
   variante?: "padrao" | "disponivel" | "ocupado";
 }
 
@@ -14,19 +15,19 @@ const estilos = {
   ocupado: { icone: "bg-red-100 text-red-700", numero: "text-red-700" },
 };
 
-function CardStat({ titulo, numero, texto, icone: Icone, variante = "padrao" }: CardStatProps) {
+function CardStat({ titulo, numero, texto, icone: Icone, variante = "padrao", compacto = false }: CardStatProps) {
   return (
-    <div className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-md shadow-slate-900/10">
-      <div className="flex items-start justify-between gap-3">
+    <div className={`flex h-full flex-col gap-2 rounded-2xl bg-white shadow-md shadow-slate-900/10 ${compacto ? "p-3" : "p-5"}`}>
+      <div className={`flex items-start justify-between ${compacto ? "gap-2" : "gap-3"}`}>
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold tracking-wide text-slate-700">{titulo}</h2>
-          <p className={`mt-2 text-4xl font-bold tabular-nums ${estilos[variante].numero}`}>{numero}</p>
+          <h2 className={`font-semibold text-slate-700 ${compacto ? "text-base leading-tight md:text-lg" : "text-sm tracking-wide"}`}>{titulo}</h2>
+          <p className={`font-bold tabular-nums ${compacto ? "mt-1 text-3xl" : "mt-2 text-4xl"} ${estilos[variante].numero}`}>{numero}</p>
         </div>
-        <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${estilos[variante].icone}`}>
-          <Icone size={22} aria-hidden="true" />
+        <span className={`flex shrink-0 items-center justify-center rounded-xl ${compacto ? "size-8" : "size-11"} ${estilos[variante].icone}`}>
+          <Icone size={compacto ? 18 : 22} aria-hidden="true" />
         </span>
       </div>
-      <p className="text-sm text-slate-600">{texto}</p>
+      {texto && <p className="text-sm text-slate-600">{texto}</p>}
     </div>
   );
 }
