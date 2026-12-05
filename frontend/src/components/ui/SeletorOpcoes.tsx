@@ -3,7 +3,7 @@ interface SeletorOpcoesProps<T extends string> {
   rotulo: string;
   valor: T;
   onChange: (valor: T) => void;
-  opcoes: {
+  opcoes: readonly {
     valor: T;
     texto: string;
     estiloSelecionado?: string;

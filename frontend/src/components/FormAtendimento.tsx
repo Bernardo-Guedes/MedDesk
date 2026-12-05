@@ -2,16 +2,9 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { DangerButton, PrimaryButton } from "./ui/button";
 import SeletorOpcoes from "./ui/SeletorOpcoes";
+import { tiposAtendimento } from "./tiposAtendimento";
 
-type TipoAtendimento = "rotina" | "especializado" | "emergencia" | "cirurgia" | "internacao";
-
-const tipos: { valor: TipoAtendimento; texto: string }[] = [
-  { valor: "rotina", texto: "Rotina" },
-  { valor: "especializado", texto: "Especializado" },
-  { valor: "emergencia", texto: "Emergência" },
-  { valor: "cirurgia", texto: "Cirurgia" },
-  { valor: "internacao", texto: "Internação" },
-];
+type TipoAtendimento = (typeof tiposAtendimento)[number]["valor"];
 
 // Dados de exemplo para o formulário.
 const pacientes = ["Alice Martins", "Luiza Gomes", "Monark Igor Power Da Silva", "Pedro Alves"];
@@ -43,7 +36,7 @@ function FormAtendimento() {
             setTipo(valor);
             setMensagem("");
           }}
-          opcoes={tipos}
+          opcoes={tiposAtendimento}
         />
 
         <div className="flex flex-col gap-2">

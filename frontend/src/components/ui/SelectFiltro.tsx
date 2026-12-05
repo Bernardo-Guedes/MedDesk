@@ -7,12 +7,13 @@ interface SelectFiltroProps {
   valor: string;
   onChange: (valor: string) => void;
   opcoes: { valor: string; texto: string }[];
+  rotuloLateral?: boolean;
 }
 
-function SelectFiltro({ id, rotulo, valor, onChange, opcoes }: SelectFiltroProps) {
+function SelectFiltro({ id, rotulo, valor, onChange, opcoes, rotuloLateral = false }: SelectFiltroProps) {
   return (
-    <div className="flex min-w-0 flex-col gap-2 sm:min-w-56">
-      <label id={`${id}-rotulo`} htmlFor={id} className="text-sm font-semibold text-slate-700">
+    <div className={`flex min-w-0 gap-2 ${rotuloLateral ? "items-center" : "flex-col sm:min-w-56"}`}>
+      <label id={`${id}-rotulo`} htmlFor={id} className="shrink-0 text-sm font-semibold text-slate-700">
         {rotulo}
       </label>
       <Select.Root
