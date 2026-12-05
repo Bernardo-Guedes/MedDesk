@@ -3,14 +3,20 @@
     interface SearchInputProps {
       value?: string;
       onChange?: (value: string) => void;
+      className?: string;
+      placeholder?: string;
     }
 
-    function SearchInput({ value, onChange }: SearchInputProps) {
+    function SearchInput({
+      value,
+      onChange,
+      className = "max-w-max ms-10 mb-8",
+      placeholder = "Busca por nome",
+    }: SearchInputProps) {
     return (
         <div
-        className="
-            max-w-max
-            ms-10 mb-8
+        className={`
+            ${className}
             flex items-stretch
             rounded-xl
             border-2 border-borda
@@ -19,7 +25,7 @@
             focus-within:border-destaque
             focus-within:bg-superficie
             focus-within:shadow-[0_0_0_3px_var(--sombra-destaque)]
-        "
+        `}
         >
         <span
             className="
@@ -34,6 +40,7 @@
 
         <input
             type="search"
+            aria-label={placeholder}
             className="
             min-w-0 flex-1
             rounded-none border-none
@@ -43,7 +50,7 @@
             outline-none
             placeholder:text-texto-suave
             "
-            placeholder="Busca por nome"
+            placeholder={placeholder}
             autoComplete="off"
             value={value}
             onChange={onChange ? (event) => onChange(event.target.value) : undefined}

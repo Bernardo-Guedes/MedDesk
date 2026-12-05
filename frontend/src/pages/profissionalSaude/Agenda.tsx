@@ -4,21 +4,28 @@ import { Link } from "react-router";
 import FilterPanel from "@/components/FilterPanel";
 import ListItem from "@/components/ListItem";
 import PageHeading from "@/components/PageHeading";
+import SearchInput from "@/components/ui/searchInput";
+
+const normalizarNome = (nome: string) =>
+  nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 // Dados de exemplo das consultas agendadas.
 const consultas = [
-  { id: 1, paciente: "Monark Igor Power Da Silva", data: "2026-12-25", horario: "19:00" },
-  { id: 2, paciente: "Monark Igor Power Da Silva", data: "2026-12-25", horario: "19:00" },
-  { id: 3, paciente: "Monark Igor Power Da Silva", data: "2026-12-25", horario: "19:00" },
-  { id: 4, paciente: "Monark Igor Power Da Silva", data: "2026-12-25", horario: "19:00" },
-  { id: 5, paciente: "Monark Igor Power Da Silva", data: "2026-12-25", horario: "19:00" },
-  { id: 6, paciente: "Monark Igor Power Da Silva", data: "2026-12-25", horario: "19:00" },
+  { id: 1, paciente: "Monark Igor Power Da Silva", tipo: "Rotina", data: "2026-12-25", horario: "19:00" },
+  { id: 2, paciente: "Monark Igor Power Da Silva", tipo: "Especializado", data: "2026-12-25", horario: "19:00" },
+  { id: 3, paciente: "Monark Igor Power Da Silva", tipo: "Rotina", data: "2026-12-25", horario: "19:00" },
+  { id: 4, paciente: "Monark Igor Power Da Silva", tipo: "Especializado", data: "2026-12-25", horario: "19:00" },
+  { id: 5, paciente: "Monark Igor Power Da Silva", tipo: "Rotina", data: "2026-12-25", horario: "19:00" },
+  { id: 6, paciente: "Monark Igor Power Da Silva", tipo: "Especializado", data: "2026-12-25", horario: "19:00" },
 ];
 
 function Agenda() {
   const [mes, setMes] = useState("2026-12");
+  const [busca, setBusca] = useState("");
+  const nomeBuscado = normalizarNome(busca.trim());
   const consultasFiltradas = consultas.filter((consulta) =>
-    mes ? consulta.data.slice(0, 7) === mes : true,
+    (!mes || consulta.data.startsWith(mes)) &&
+    normalizarNome(consulta.paciente).includes(nomeBuscado),
   );
 
   return (
@@ -26,17 +33,25 @@ function Agenda() {
       <PageHeading icon={CalendarDays} title="Agenda" />
       <div className="mx-5 my-8 md:mx-8">
         <FilterPanel>
-          <div className="flex w-full max-w-56 flex-col gap-2 self-end text-left">
-            <label htmlFor="filtro-mes" className="text-sm font-semibold text-slate-700">
-              Mês da consulta
-            </label>
-            <input
-              id="filtro-mes"
-              type="month"
-              value={mes}
-              onChange={(event) => setMes(event.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:border-destaque hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SearchInput
+              value={busca}
+              onChange={setBusca}
+              placeholder="Pesquisar paciente por nome"
+              className="w-full max-w-84"
             />
+            <div className="ml-auto flex items-center gap-2">
+              <label htmlFor="filtro-mes" className="shrink-0 text-sm font-semibold text-slate-700">
+                Filtrar por data
+              </label>
+              <input
+                id="filtro-mes"
+                type="month"
+                value={mes}
+                onChange={(event) => setMes(event.target.value)}
+                className="w-56 min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:border-destaque hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+              />
+            </div>
           </div>
         </FilterPanel>
         {consultasFiltradas.length > 0 ? (
@@ -49,7 +64,8 @@ function Agenda() {
                 >
                   <ListItem
                     nome={consulta.paciente}
-                    detalhes={[consulta.horario, `Dia ${consulta.data.slice(8, 10)}`]}
+                    cargo={consulta.tipo}
+                    detalhes={[`${consulta.data.split("-").reverse().join("/")} às ${consulta.horario}`]}
                     imagem={null}
                     compacto
                   />
@@ -59,7 +75,7 @@ function Agenda() {
           </ul>
         ) : (
           <p role="status" className="rounded-xl bg-white p-5 text-slate-600">
-            Nenhuma consulta encontrada para o mês selecionado.
+            Nenhuma consulta encontrada para os filtros selecionados.
           </p>
         )}
       </div>
