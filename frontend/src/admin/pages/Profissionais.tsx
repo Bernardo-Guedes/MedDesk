@@ -1,7 +1,8 @@
 import ItemLista from "@/components/interface/ItemLista";
 import CampoBusca from "@/components/interface/CampoBusca";
-import { UserShield } from "lucide-react";
+import { UserRoundPlus, UserShield } from "lucide-react";
 import { useState } from "react";
+import { Link, useLocation } from "react-router";
 import SeloCategoria from "@/components/interface/SeloCategoria";
 import SeletorFiltro from "@/components/interface/SeletorFiltro";
 import { Carregando, MensagemErro } from "@/components/interface/EstadoCarregamento";
@@ -19,6 +20,10 @@ const categorias = Object.entries(rotuloCategoria) as [Categoria, string][];
 const especialidades = Object.entries(rotuloEspecialidade) as [Especialidade, string][];
 
 function Profissionais() {
+  const location = useLocation();
+  const estado: unknown = location.state;
+  const cadastrado = typeof estado === "object" && estado !== null
+    && "profissionalCadastrado" in estado && estado.profissionalCadastrado === true;
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState("");
   const [especialidade, setEspecialidade] = useState("");
@@ -64,8 +69,16 @@ function Profissionais() {
                 ...especialidades.map(([valor, texto]) => ({ valor, texto })),
               ]}
             />
+            <Link
+              to="/admin/profissionais/novo"
+              className="inline-flex items-center gap-2 rounded-full bg-principal px-4 py-2 font-semibold text-white transition-colors hover:bg-principal-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+            >
+              <UserRoundPlus size={18} aria-hidden="true" />
+              Cadastrar profissional
+            </Link>
           </div>
         </div>
+        {cadastrado && <p role="status" className="mx-10 mb-6 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-700">Profissional cadastrado com sucesso.</p>}
         {carregando ? (
           <Carregando />
         ) : erro ? (

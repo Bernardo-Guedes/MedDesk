@@ -6,6 +6,7 @@ import DashboardAdmin from "@/admin/pages/DashboardAdmin";
 import Pacientes from "@/admin/pages/Pacientes";
 import CriarPaciente from "@/admin/pages/CriarPaciente";
 import Profissionais from "@/admin/pages/Profissionais";
+import CriarProfissional from "@/admin/pages/CriarProfissional";
 import Internacoes from "@/admin/pages/Internacoes";
 import SalasCirurgicas, { DetalhesSalaCirurgica } from "@/admin/pages/SalasCirurgicas";
 import Atendimentos from "@/admin/pages/Atendimentos";
@@ -44,6 +45,7 @@ const rotasAdmin = [
   { path: "/admin/pacientes/novo", titulo: "Cadastrar Paciente", Componente: CriarPaciente },
   { path: "/admin/pacientes/:pacienteId", titulo: "Detalhes do Paciente", Componente: DetalhesPaciente },
   { path: "/admin/profissionais", titulo: "Profissionais", Componente: Profissionais },
+  { path: "/admin/profissionais/novo", titulo: "Cadastrar Profissional", Componente: CriarProfissional },
   { path: "/admin/internacoes", titulo: "Quartos", Componente: Internacoes },
   { path: "/admin/salas-cirurgicas", titulo: "Salas Cirúrgicas", Componente: SalasCirurgicas },
   { path: "/admin/salas-cirurgicas/:numeroSala", titulo: "Cirurgias da Sala", Componente: DetalhesSalaCirurgica },

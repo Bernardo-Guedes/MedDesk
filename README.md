@@ -275,6 +275,7 @@ Os espaços abaixo cobrem todas as rotas de tela definidas no frontend. Salve as
 | Cadastro de paciente (`/admin/pacientes/novo`) | ![Cadastro de paciente](docs/screenshots/cadastro-paciente.png) |
 | Detalhes do paciente (`/admin/pacientes/1`) | ![Detalhes do paciente](docs/screenshots/detalhes-paciente.png) |
 | Profissionais (`/admin/profissionais`) | ![Lista de profissionais](docs/screenshots/profissionais.png) |
+| Cadastro de profissional (`/admin/profissionais/novo`) | ![Cadastro de profissional](docs/screenshots/cadastro-profissional.png) |
 | Internações e quartos (`/admin/internacoes`) | ![Internações e quartos](docs/screenshots/internacoes-quartos.png) |
 | Detalhes do quarto (`/admin/internacoes/quartos/:numeroQuarto`) | ![Detalhes do quarto](docs/screenshots/detalhes-quarto.png) |
 | Salas cirúrgicas (`/admin/salas-cirurgicas`) | ![Salas cirúrgicas](docs/screenshots/salas-cirurgicas.png) |
