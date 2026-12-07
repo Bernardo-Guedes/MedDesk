@@ -32,7 +32,7 @@ public class InternacaoService {
             (paciente, profissional) -> {
                 Predicate<Internacao> doPaciente = i -> i.getPaciente().getId().equals(paciente.getId());
                 if (!atendimentoService.listarPorTipo(Internacao.class, doPaciente.and((Internacao internacao) -> internacao.isAtiva())).isEmpty()) {
-                    throw new AtendimentoIndisponivelException("O paciente" + paciente.getNome() + "já possui uma internação ativa");
+                    throw new AtendimentoIndisponivelException("O paciente " + paciente.getNome() + " já possui uma internação ativa");
                 }
 
                 Internacao internacao = new Internacao(paciente, profissional, quarto, dto.dataPrevistaAlta());

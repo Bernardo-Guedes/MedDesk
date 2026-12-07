@@ -2,25 +2,24 @@ import PainelFiltros from "@/components/interface/PainelFiltros";
 import ItemLista from "@/components/interface/ItemLista";
 import { User } from "lucide-react";
 import CampoBusca from "@/components/interface/CampoBusca";
+import { Carregando, MensagemErro } from "@/components/interface/EstadoCarregamento";
 import { useState } from "react";
 import { Link } from "react-router";
+import { useApi } from "@/hooks/useApi";
+import { pacientesService } from "@/services/pacientes";
+import { formatarCpf } from "@/utils/formatos";
 
 function normalizarBusca(texto: string) {
-  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
-
-// DADOS DE EXEMPLO
-const pacientes = [
-  { nome: "Alice Martins", detalhes: "/admin/pacientes/1" },
-  { nome: "Luiza Gomes" },
-  { nome: "Mariana Costa" },
-];
-///////////////////////////////////////
 
 function Pacientes() {
   const [busca, setBusca] = useState("");
+  const { dados: pacientes, carregando, erro, recarregar } = useApi(() => pacientesService.listar(), []);
   const termo = normalizarBusca(busca.trim());
-  const filtrados = pacientes.filter(({ nome }) => normalizarBusca(nome).includes(termo));
+  const filtrados = (pacientes ?? [])
+    .filter(({ nome }) => normalizarBusca(nome).includes(termo))
+    .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 
   return (
     <div>
@@ -39,15 +38,15 @@ function Pacientes() {
             />
           </PainelFiltros>
         </div>
-        {filtrados.length > 0 ? filtrados.map(({ nome, detalhes }) =>
-          detalhes ? (
-            <Link key={nome} to={detalhes} className="block">
-              <ItemLista nome={nome} />
-            </Link>
-          ) : (
-            <ItemLista key={nome} nome={nome} />
-          ),
-        ) : (
+        {carregando ? (
+          <Carregando />
+        ) : erro ? (
+          <MensagemErro mensagem={erro} aoTentarNovamente={recarregar} />
+        ) : filtrados.length > 0 ? filtrados.map((paciente) => (
+          <Link key={paciente.id} to={`/admin/pacientes/${paciente.id}`} className="block">
+            <ItemLista nome={paciente.nome} detalhes={[`CPF ${formatarCpf(paciente.cpf)}`]} />
+          </Link>
+        )) : (
           <p role="status" className="mx-10 text-slate-600">Nenhum paciente encontrado.</p>
         )}
       </div>

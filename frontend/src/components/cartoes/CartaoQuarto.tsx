@@ -1,15 +1,24 @@
 import { BedDouble, ChevronRight } from "lucide-react";
 import { Link } from "react-router";
+import type { SituacaoQuarto } from "@/types/api";
 
 interface CartaoQuartoProps {
   numero: number;
   andar: number;
   leitosOcupados: number;
   leitosExistentes: number;
+  situacao: SituacaoQuarto;
 }
 
-export function CartaoQuarto({ numero, andar, leitosOcupados, leitosExistentes }: CartaoQuartoProps) {
-  const ocupado = leitosOcupados > 0;
+// O backend só considera OCUPADO o quarto lotado; "Parcial" é calculado no cliente.
+const selos = {
+  ocupado: { texto: "Ocupado", estilo: "bg-red-100 text-red-700" },
+  parcial: { texto: "Parcial", estilo: "bg-amber-100 text-amber-800" },
+  disponivel: { texto: "Disponível", estilo: "bg-emerald-100 text-emerald-700" },
+};
+
+export function CartaoQuarto({ numero, andar, leitosOcupados, leitosExistentes, situacao }: CartaoQuartoProps) {
+  const selo = situacao === "OCUPADO" ? selos.ocupado : leitosOcupados > 0 ? selos.parcial : selos.disponivel;
   const ocupacao = leitosExistentes > 0 ? leitosOcupados / leitosExistentes * 100 : 0;
 
   return (
@@ -28,8 +37,8 @@ export function CartaoQuarto({ numero, andar, leitosOcupados, leitosExistentes }
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`rounded-full px-3 py-1 text-sm font-semibold ${ocupado ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700"}`}>
-            {ocupado ? "Ocupado" : "Disponível"}
+          <span className={`rounded-full px-3 py-1 text-sm font-semibold ${selo.estilo}`}>
+            {selo.texto}
           </span>
           <ChevronRight size={18} aria-hidden="true" className="text-slate-500" />
         </div>

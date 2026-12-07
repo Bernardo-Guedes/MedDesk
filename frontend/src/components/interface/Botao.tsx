@@ -3,6 +3,7 @@ interface BotaoProps {
   texto: string;
   onClick?: () => void;
   ariaLabel?: string;
+  disabled?: boolean;
 }
 
 const variantes = {
@@ -11,13 +12,14 @@ const variantes = {
   danger: "bg-red-600 text-white hover:bg-red-700",
 };
 
-function Botao({ submit, texto, onClick, ariaLabel, variante }: BotaoProps & { variante: keyof typeof variantes }) {
+function Botao({ submit, texto, onClick, ariaLabel, disabled, variante }: BotaoProps & { variante: keyof typeof variantes }) {
   return (
     <button
       type={submit ? "submit" : "button"}
       onClick={onClick}
       aria-label={ariaLabel}
-      className={`rounded-full px-4 py-2 font-semibold ${variantes[variante]}`}
+      disabled={disabled}
+      className={`rounded-full px-4 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${variantes[variante]}`}
     >
       {texto}
     </button>

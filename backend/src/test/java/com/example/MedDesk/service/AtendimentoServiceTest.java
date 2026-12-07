@@ -153,9 +153,9 @@ class AtendimentoServiceTest {
         List<IndicadorProfissionalResponse> resultado = servico.quantidadePorProfissional();
 
         assertEquals(List.of(
-                new IndicadorProfissionalResponse(clinico.getId(), "Paulo", 2),
-                new IndicadorProfissionalResponse(outroClinico.getId(), "Ana", 1),
-                new IndicadorProfissionalResponse(semAtendimento.getId(), "Bia", 0)), resultado);
+                new IndicadorProfissionalResponse(clinico.getId(), "Paulo", "CLINICO_GERAL", 2),
+                new IndicadorProfissionalResponse(outroClinico.getId(), "Ana", "CLINICO_GERAL", 1),
+                new IndicadorProfissionalResponse(semAtendimento.getId(), "Bia", "CLINICO_GERAL", 0)), resultado);
     }
 
     @Test

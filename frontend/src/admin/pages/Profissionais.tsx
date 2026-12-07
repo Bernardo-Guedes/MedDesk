@@ -2,45 +2,35 @@ import ItemLista from "@/components/interface/ItemLista";
 import CampoBusca from "@/components/interface/CampoBusca";
 import { UserShield } from "lucide-react";
 import { useState } from "react";
-import SeloCategoria, { type CategoriaProfissional } from "@/components/interface/SeloCategoria";
+import SeloCategoria from "@/components/interface/SeloCategoria";
 import SeletorFiltro from "@/components/interface/SeletorFiltro";
+import { Carregando, MensagemErro } from "@/components/interface/EstadoCarregamento";
+import { useApi } from "@/hooks/useApi";
+import { profissionaisService } from "@/services/profissionais";
+import type { Categoria, Especialidade } from "@/types/api";
+import { rotuloCategoria, rotuloEspecialidade } from "@/utils/rotulos";
 
 function normalizarBusca(texto: string) {
-  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
-type Profissional =
-  | { nome: string; categoria: "Especialista"; especialidade: string }
-  | { nome: string; categoria: Exclude<CategoriaProfissional, "Especialista"> };
-
-// DADOS DE EXEMPLO
-const cpfExemplo = "CPF 234.567.890-11";
-
-const profissionais: Profissional[] = [
-  { nome: "Dr. Carlos Sales", categoria: "Especialista", especialidade: "Pediatria" },
-  { nome: "Dr. Roberto Almeida", categoria: "Especialista", especialidade: "Ortopedia" },
-  { nome: "Dr. Augusto Faria", categoria: "Cirurgião" },
-  { nome: "Dra. Marina Costa", categoria: "Clínico Geral" },
-];
-///////////////////////////////////////
-
-const especialidades = [...new Set(
-  profissionais.flatMap((profissional) =>
-    profissional.categoria === "Especialista" ? [profissional.especialidade] : [],
-  ),
-)].sort((a, b) => a.localeCompare(b, "pt-BR"));
+// Os filtros usam os nomes dos enums do backend (a especialidade Pediatria não existe no backend)
+const categorias = Object.entries(rotuloCategoria) as [Categoria, string][];
+const especialidades = Object.entries(rotuloEspecialidade) as [Especialidade, string][];
 
 function Profissionais() {
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState("");
   const [especialidade, setEspecialidade] = useState("");
+  const { dados: profissionais, carregando, erro, recarregar } = useApi(() => profissionaisService.listar(), []);
   const termo = normalizarBusca(busca.trim());
-  const filtrados = profissionais.filter((profissional) =>
-    normalizarBusca(profissional.nome).includes(termo) &&
-    (!categoria || profissional.categoria === categoria) &&
-    (!especialidade ||
-      (profissional.categoria === "Especialista" && profissional.especialidade === especialidade)),
-  );
+  const filtrados = (profissionais ?? [])
+    .filter((profissional) =>
+      normalizarBusca(profissional.nome).includes(termo) &&
+      (!categoria || profissional.categoria === categoria) &&
+      (!especialidade || profissional.especialidade === especialidade),
+    )
+    .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 
   return (
     <div>
@@ -60,9 +50,7 @@ function Profissionais() {
               onChange={setCategoria}
               opcoes={[
                 { valor: "", texto: "Todas as categorias" },
-                { valor: "Clínico Geral", texto: "Clínico Geral" },
-                { valor: "Especialista", texto: "Especialista" },
-                { valor: "Cirurgião", texto: "Cirurgião" },
+                ...categorias.map(([valor, texto]) => ({ valor, texto })),
               ]}
             />
             <SeletorFiltro
@@ -73,19 +61,24 @@ function Profissionais() {
               onChange={setEspecialidade}
               opcoes={[
                 { valor: "", texto: "Todas as especialidades" },
-                ...especialidades.map((item) => ({ valor: item, texto: item })),
+                ...especialidades.map(([valor, texto]) => ({ valor, texto })),
               ]}
             />
           </div>
         </div>
-        {filtrados.length ? filtrados.map((profissional) => (
+        {carregando ? (
+          <Carregando />
+        ) : erro ? (
+          <MensagemErro mensagem={erro} aoTentarNovamente={recarregar} />
+        ) : filtrados.length ? filtrados.map((profissional) => (
           <ItemLista
-            key={profissional.nome}
+            key={profissional.id}
             nome={profissional.nome}
-            destaque={<SeloCategoria categoria={profissional.categoria} />}
+            destaque={<SeloCategoria categoria={rotuloCategoria[profissional.categoria]} />}
             detalhes={[
-              ...(profissional.categoria === "Especialista" ? [profissional.especialidade] : []),
-              cpfExemplo,
+              ...(profissional.especialidade ? [rotuloEspecialidade[profissional.especialidade]] : []),
+              ...(profissional.categoria === "CIRURGIAO" && profissional.atuacaoCirurgica ? [profissional.atuacaoCirurgica] : []),
+              profissional.registroProfissional,
             ]}
           />
         )) : (

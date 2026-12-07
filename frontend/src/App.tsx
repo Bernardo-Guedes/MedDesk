@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 import { BedDouble, CalendarDays, FilePlusCorner, House, ListChecks, Scissors, User, UserShield } from "lucide-react";
 import EstruturaPrincipal from "@/components/estrutura/EstruturaPrincipal";
 import Pagina from "@/components/estrutura/Pagina";
@@ -9,16 +9,17 @@ import Internacoes from "@/admin/pages/Internacoes";
 import SalasCirurgicas, { DetalhesSalaCirurgica } from "@/admin/pages/SalasCirurgicas";
 import Atendimentos from "@/admin/pages/Atendimentos";
 import CriarAtendimento from "@/admin/pages/CriarAtendimento";
-import DetalhesConsulta from "@/pages/DetalhesConsulta";
+import DetalhesConsulta from "@/admin/pages/DetalhesConsulta";
 import DetalhesPaciente from "@/admin/pages/DetalhesPaciente";
 import DetalhesQuarto from "@/admin/pages/DetalhesQuarto";
-import DashboardProfissional from "@/profissional-saude/pages/DashboardProfissional";
-import PerfilProfissional from "@/profissional-saude/pages/Perfil";
-import Agenda from "@/profissional-saude/pages/Agenda";
+import DashboardProfissional from "@/admin/pages/DashboardProfissional";
+import PerfilProfissional from "@/admin/pages/Perfil";
+import Agenda from "@/admin/pages/Agenda";
+import EstruturaProfissional from "@/admin/pages/EstruturaProfissional";
 
-// DADOS DE EXEMPLO — Identidades exibidas no cabeçalho de cada perfil.
-const adminExemplo = { nome: "Ana Souza", cargo: "Secretária/Recepção" };
-const profissionalExemplo = { nome: "Dr. Carlos Sales", cargo: "Pediatra" };
+// Identidade fixa do administrador: o backend não tem autenticação.
+// O cabeçalho do profissional vem do profissional selecionado (EstruturaProfissional).
+const administrador = { nome: "Ana Souza", cargo: "Secretária/Recepção" };
 
 const menuAdmin = [
   { to: "/admin", label: "Início", icon: House, end: true },
@@ -39,7 +40,7 @@ const menuProfissional = [
 const rotasAdmin = [
   { path: "/admin/", titulo: "Dashboard", Componente: DashboardAdmin },
   { path: "/admin/pacientes", titulo: "Pacientes", Componente: Pacientes },
-  { path: "/admin/pacientes/1", titulo: "Detalhes do Paciente", Componente: DetalhesPaciente },
+  { path: "/admin/pacientes/:pacienteId", titulo: "Detalhes do Paciente", Componente: DetalhesPaciente },
   { path: "/admin/profissionais", titulo: "Profissionais", Componente: Profissionais },
   { path: "/admin/internacoes", titulo: "Quartos", Componente: Internacoes },
   { path: "/admin/salas-cirurgicas", titulo: "Salas Cirúrgicas", Componente: SalasCirurgicas },
@@ -60,16 +61,18 @@ const rotasProfissional = [
 function App() {
   return (
     <Routes>
-      <Route element={<EstruturaPrincipal {...adminExemplo} links={menuAdmin} />}>
+      <Route path="/" element={<Navigate to="/admin" replace />} />
+      <Route element={<EstruturaPrincipal {...administrador} links={menuAdmin} />}>
         {rotasAdmin.map(({ path, titulo, Componente }) => (
           <Route key={path} path={path} element={<Pagina titulo={titulo}><Componente /></Pagina>} />
         ))}
       </Route>
-      <Route element={<EstruturaPrincipal {...profissionalExemplo} links={menuProfissional} />}>
+      <Route element={<EstruturaProfissional links={menuProfissional} />}>
         {rotasProfissional.map(({ path, titulo, Componente }) => (
           <Route key={path} path={path} element={<Pagina titulo={titulo}><Componente /></Pagina>} />
         ))}
       </Route>
+      <Route path="*" element={<Navigate to="/admin" replace />} />
     </Routes>
   );
 }

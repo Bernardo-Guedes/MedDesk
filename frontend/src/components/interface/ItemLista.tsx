@@ -1,5 +1,6 @@
 import { Avatar, AlternativaAvatar, ImagemAvatar } from "./Avatar";
 import type { ReactNode } from "react";
+import { iniciais } from "@/utils/formatos";
 
 
 interface ItemListaProps {
@@ -11,12 +12,11 @@ interface ItemListaProps {
   destaque?: ReactNode;
 }
 
-// DADOS DE EXEMPLO — CPF e foto padrão quando a tela não fornece esses dados.
 function ItemLista({
   nome,
   cargo,
-  detalhes = ["CPF 234.567.890-11"],
-  imagem = "https://randomuser.me/api/portraits/women/32.jpg",
+  detalhes = [],
+  imagem = null,
   compacto = false,
   destaque,
 }: ItemListaProps) {
@@ -25,13 +25,8 @@ function ItemLista({
       <div className="flex min-w-0 gap-4 items-center">
         <Avatar className="size-14 shrink-0 shadow-sm border-2 border-destaque">
           {imagem && <ImagemAvatar src={imagem} />}
-          <AlternativaAvatar className={`bg-gray-200 text-gray-500 font-semibold ${compacto ? "text-xl" : "text-5xl"}`}>
-            {nome
-              .split(" ")
-              .map((parte) => parte[0])
-              .slice(0, 2)
-              .join("")
-              .toUpperCase()}
+          <AlternativaAvatar className={`bg-gray-200 text-gray-500 font-semibold ${compacto ? "text-xl" : "text-2xl"}`}>
+            {iniciais(nome)}
           </AlternativaAvatar>
         </Avatar>
         <div className="flex flex-col">

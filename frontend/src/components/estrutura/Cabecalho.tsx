@@ -1,8 +1,6 @@
 import logo from "@/assets/images/logoMedDesk.png";
-import { Avatar, AlternativaAvatar, ImagemAvatar } from "@/components/interface/Avatar";
-
-// DADOS DE EXEMPLO — Foto e iniciais exibidas no cabeçalho.
-const avatarExemplo = { foto: "https://randomuser.me/api/portraits/men/32.jpg", iniciais: "BG" };
+import { Avatar, AlternativaAvatar } from "@/components/interface/Avatar";
+import { iniciais } from "@/utils/formatos";
 
 export interface CabecalhoProps {
   nome: string;
@@ -24,9 +22,8 @@ function Cabecalho({ nome, cargo }: CabecalhoProps) {
             </span>
           </div>
           <Avatar className="size-14 shrink-0 shadow-sm border-2 border-destaque">
-            <ImagemAvatar src={avatarExemplo.foto} />
-            <AlternativaAvatar className="bg-gray-200 text-gray-500 text-5xl font-semibold">
-              {avatarExemplo.iniciais}
+            <AlternativaAvatar className="bg-gray-200 text-gray-500 text-2xl font-semibold">
+              {iniciais(nome)}
             </AlternativaAvatar>
           </Avatar>
         </div>

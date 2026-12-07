@@ -1,26 +1,23 @@
 import { UsersRound } from "lucide-react";
 import SeloCategoria, { type CategoriaProfissional } from "@/components/interface/SeloCategoria";
 
-// DADOS DE EXEMPLO
-const atendimentosPorProfissional: {
+export interface LinhaAtendimentosProfissional {
+  id: string;
   nome: string;
   categoria: CategoriaProfissional;
   total: number;
-}[] = [
-  { nome: "Dr. Carlos Sales", categoria: "Especialista", total: 32 },
-  { nome: "Dr. Roberto Almeida", categoria: "Especialista", total: 28 },
-  { nome: "Dr. Augusto Faria", categoria: "Cirurgião", total: 20 },
-  { nome: "Dra. Marina Costa", categoria: "Clínico Geral", total: 35 },
-  { nome: "Dra. Helena Martins", categoria: "Especialista", total: 24 },
-  { nome: "Dr. Rafael Oliveira", categoria: "Clínico Geral", total: 30 },
-  { nome: "Dra. Beatriz Santos", categoria: "Cirurgião", total: 18 },
-];
-///////////////////////////////////////
+}
 
-const profissionaisOrdenados = [...atendimentosPorProfissional].sort((a, b) => b.total - a.total);
-const maiorTotal = Math.max(1, ...profissionaisOrdenados.map(({ total }) => total));
+interface PainelAtendimentosPorProfissionalProps {
+  linhas: LinhaAtendimentosProfissional[];
+  carregando?: boolean;
+  erro?: string | null;
+}
 
-export default function PainelAtendimentosPorProfissional() {
+export default function PainelAtendimentosPorProfissional({ linhas, carregando, erro }: PainelAtendimentosPorProfissionalProps) {
+  // A lista já vem ordenada do backend (maior total primeiro)
+  const maiorTotal = Math.max(1, ...linhas.map(({ total }) => total));
+
   return (
     <section
       aria-labelledby="atendimentos-profissional"
@@ -32,31 +29,39 @@ export default function PainelAtendimentosPorProfissional() {
         </span>
         Atendimentos por profissional
       </h2>
-      <ol
-        aria-labelledby="atendimentos-profissional"
-        tabIndex={0}
-        className="mt-3 divide-y divide-slate-100 lg:min-h-0 lg:overflow-y-auto lg:pr-2"
-      >
-        {profissionaisOrdenados.map(({ nome, categoria, total }) => (
-          <li key={nome} className="py-3">
-            <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-              <div className="min-w-0">
-                <p className="font-semibold text-slate-800">{nome}</p>
-                <div className="mt-1.5">
-                  <SeloCategoria categoria={categoria} />
+      {carregando ? (
+        <p role="status" className="mt-3 text-slate-600">Carregando...</p>
+      ) : erro ? (
+        <p role="alert" className="mt-3 text-red-700">{erro}</p>
+      ) : linhas.length === 0 ? (
+        <p role="status" className="mt-3 text-slate-600">Nenhum profissional cadastrado.</p>
+      ) : (
+        <ol
+          aria-labelledby="atendimentos-profissional"
+          tabIndex={0}
+          className="mt-3 divide-y divide-slate-100 lg:min-h-0 lg:overflow-y-auto lg:pr-2"
+        >
+          {linhas.map(({ id, nome, categoria, total }) => (
+            <li key={id} className="py-3">
+              <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-800">{nome}</p>
+                  <div className="mt-1.5">
+                    <SeloCategoria categoria={categoria} />
+                  </div>
                 </div>
+                <p className="text-right text-xs text-slate-600">
+                  <span className="block text-2xl font-bold leading-tight tabular-nums text-principal">{total}</span>
+                  atendimentos
+                </p>
               </div>
-              <p className="text-right text-xs text-slate-600">
-                <span className="block text-2xl font-bold leading-tight tabular-nums text-principal">{total}</span>
-                atendimentos
-              </p>
-            </div>
-            <div aria-hidden="true" className="mt-3 h-1.5 overflow-hidden rounded-full bg-blue-50">
-              <div className="h-full rounded-full bg-principal" style={{ width: `${total / maiorTotal * 100}%` }} />
-            </div>
-          </li>
-        ))}
-      </ol>
+              <div aria-hidden="true" className="mt-3 h-1.5 overflow-hidden rounded-full bg-blue-50">
+                <div className="h-full rounded-full bg-principal" style={{ width: `${total / maiorTotal * 100}%` }} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 }
