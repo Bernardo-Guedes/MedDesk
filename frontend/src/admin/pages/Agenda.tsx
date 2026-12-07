@@ -5,31 +5,31 @@ import PainelFiltros from "@/components/interface/PainelFiltros";
 import ItemLista from "@/components/interface/ItemLista";
 import TituloPagina from "@/components/estrutura/TituloPagina";
 import CampoBusca from "@/components/interface/CampoBusca";
+import SituacaoAtendimento from "@/components/interface/SituacaoAtendimento";
+import { Carregando, MensagemErro } from "@/components/interface/EstadoCarregamento";
+import { useProfissionalAtual } from "@/admin/pages/ProfissionalAtual";
+import { useApi } from "@/hooks/useApi";
+import { consultasService } from "@/services/consultas";
+import { formatarData, formatarHora, hojeIso } from "@/utils/datas";
+import { rotuloSituacao, tipoPorModalidade } from "@/utils/rotulos";
 
 function normalizarBusca(texto: string) {
-  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
-// DADOS DE EXEMPLO
-const mesInicialExemplo = "2026-12";
-const consultas = [
-  { id: 1, paciente: "Monark Igor Power Da Silva", tipo: "Rotina", data: "2026-12-25", horario: "19:00" },
-  { id: 2, paciente: "Monark Igor Power Da Silva", tipo: "Especializado", data: "2026-12-25", horario: "19:00" },
-  { id: 3, paciente: "Monark Igor Power Da Silva", tipo: "Rotina", data: "2026-12-25", horario: "19:00" },
-  { id: 4, paciente: "Monark Igor Power Da Silva", tipo: "Especializado", data: "2026-12-25", horario: "19:00" },
-  { id: 5, paciente: "Monark Igor Power Da Silva", tipo: "Rotina", data: "2026-12-25", horario: "19:00" },
-  { id: 6, paciente: "Monark Igor Power Da Silva", tipo: "Especializado", data: "2026-12-25", horario: "19:00" },
-];
-///////////////////////////////////////
-
 function Agenda() {
-  const [mes, setMes] = useState(mesInicialExemplo);
+  const { id } = useProfissionalAtual();
+  const [mes, setMes] = useState(() => hojeIso().slice(0, 7));
   const [busca, setBusca] = useState("");
+  const { dados, carregando, erro, recarregar } = useApi(
+    () => consultasService.listar(undefined, id ?? undefined), [id]);
   const nomeBuscado = normalizarBusca(busca.trim());
-  const consultasFiltradas = consultas.filter((consulta) =>
-    (!mes || consulta.data.startsWith(mes)) &&
-    normalizarBusca(consulta.paciente).includes(nomeBuscado),
-  );
+  const consultasFiltradas = (dados ?? [])
+    .filter((consulta) =>
+      (!mes || consulta.data.startsWith(mes)) &&
+      normalizarBusca(consulta.paciente.nome).includes(nomeBuscado),
+    )
+    .sort((a, b) => (a.data + a.horario).localeCompare(b.data + b.horario));
 
   return (
     <div>
@@ -57,7 +57,11 @@ function Agenda() {
             </div>
           </div>
         </PainelFiltros>
-        {consultasFiltradas.length > 0 ? (
+        {carregando ? (
+          <Carregando />
+        ) : erro ? (
+          <MensagemErro mensagem={erro} aoTentarNovamente={recarregar} />
+        ) : consultasFiltradas.length > 0 ? (
           <ul aria-label="Consultas agendadas" className="flex flex-col gap-3">
             {consultasFiltradas.map((consulta) => (
               <li key={consulta.id}>
@@ -66,9 +70,10 @@ function Agenda() {
                   className="block rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-principal sm:rounded-full"
                 >
                   <ItemLista
-                    nome={consulta.paciente}
-                    cargo={consulta.tipo}
-                    detalhes={[`${consulta.data.split("-").reverse().join("/")} às ${consulta.horario}`]}
+                    nome={consulta.paciente.nome}
+                    cargo={tipoPorModalidade[consulta.modalidade]}
+                    destaque={<SituacaoAtendimento texto={rotuloSituacao[consulta.situacao] ?? consulta.situacao} />}
+                    detalhes={[`${formatarData(consulta.data)} às ${formatarHora(consulta.horario)}`]}
                     imagem={null}
                     compacto
                   />
