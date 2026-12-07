@@ -264,7 +264,7 @@ MedDesk/
 
 ## 🎥 Demonstração
 
-Os espaços abaixo cobrem todas as rotas de tela definidas no frontend. Salve as capturas na pasta `docs/screenshots/` com os nomes indicados; como a tela de detalhes da consulta é acessível pelos dois perfis, há um espaço para cada contexto.
+As capturas abaixo apresentam as telas do frontend, incluindo os detalhes da consulta nos dois perfis.
 
 ### 🌐 Aplicação web — área administrativa
 
@@ -273,7 +273,7 @@ Os espaços abaixo cobrem todas as rotas de tela definidas no frontend. Salve as
 | Dashboard (`/admin/`) | ![Dashboard administrativo](docs/screenshots/dashboard-administrativo.png) |
 | Lista de pacientes (`/admin/pacientes`) | ![Lista de pacientes](docs/screenshots/pacientes.png) |
 | Cadastro de paciente (`/admin/pacientes/novo`) | ![Cadastro de paciente](docs/screenshots/cadastro-paciente.png) |
-| Detalhes do paciente (`/admin/pacientes/1`) | ![Detalhes do paciente](docs/screenshots/detalhes-paciente.png) |
+| Detalhes do paciente (`/admin/pacientes/:pacienteId`) | ![Detalhes do paciente](docs/screenshots/detalhes-paciente.png) |
 | Profissionais (`/admin/profissionais`) | ![Lista de profissionais](docs/screenshots/profissionais.png) |
 | Cadastro de profissional (`/admin/profissionais/novo`) | ![Cadastro de profissional](docs/screenshots/cadastro-profissional.png) |
 | Internações e quartos (`/admin/internacoes`) | ![Internações e quartos](docs/screenshots/internacoes-quartos.png) |
@@ -282,7 +282,7 @@ Os espaços abaixo cobrem todas as rotas de tela definidas no frontend. Salve as
 | Cirurgias da sala (`/admin/salas-cirurgicas/:numeroSala`) | ![Cirurgias da sala](docs/screenshots/cirurgias-da-sala.png) |
 | Lista de atendimentos (`/admin/atendimentos`) | ![Lista de atendimentos](docs/screenshots/atendimentos.png) |
 | Criar atendimento (`/admin/atendimentos/novo`) | ![Criar atendimento](docs/screenshots/criar-atendimento.png) |
-| Detalhes da consulta (`/admin/consultas/:consultaId`) | ![Detalhes da consulta na área administrativa](docs/screenshots/detalhes-consulta-administrativo.png) |
+| Detalhes da consulta (`/admin/consultas/:consultaId`) | ![Dados do paciente na consulta](docs/screenshots/detalhes-consulta-administrativo1.png) ![Atendimento e ações da consulta](docs/screenshots/detalhes-consulta-administrativo2.png) |
 
 ### 🩺 Aplicação web — profissional da saúde
 
