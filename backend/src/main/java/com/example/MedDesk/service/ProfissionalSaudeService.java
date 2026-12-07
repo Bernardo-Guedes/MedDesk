@@ -6,32 +6,58 @@ import com.example.MedDesk.exception.RegraNegocioException;
 import com.example.MedDesk.model.Atendimento;
 import com.example.MedDesk.model.Cirurgiao;
 import com.example.MedDesk.model.ClinicoGeral;
-import com.example.MedDesk.model.Consulta;
 import com.example.MedDesk.model.Especialista;
-import com.example.MedDesk.model.ProcedimentoCirurgico;
 import com.example.MedDesk.model.ProfissionalSaude;
 import com.example.MedDesk.model.enums.Especialidade;
-import com.example.MedDesk.model.enums.StatusConsulta;
-import com.example.MedDesk.model.enums.StatusProcedimentoCirurgico;
 import com.example.MedDesk.repository.AtendimentoRepository;
 import com.example.MedDesk.repository.ProfissionalSaudeRepository;
-import org.springframework.stereotype.Service;
+import com.example.MedDesk.util.ControleInformacao;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 @Service
+@Transactional
 public class ProfissionalSaudeService {
 
     private final ProfissionalSaudeRepository profissionalRepository;
     private final AtendimentoRepository atendimentoRepository;
+    private final ControleInformacao<ProfissionalSaude> controleProfissionais;
+    private final ControleInformacao<Atendimento> controleAtendimentos;
 
     public ProfissionalSaudeService(ProfissionalSaudeRepository profissionalRepository,
-                                    AtendimentoRepository atendimentoRepository) {
+                                    AtendimentoRepository atendimentoRepository,
+                                    ControleInformacao<ProfissionalSaude> controleProfissionais,
+                                    ControleInformacao<Atendimento> controleAtendimentos) {
         this.profissionalRepository = profissionalRepository;
         this.atendimentoRepository = atendimentoRepository;
+        this.controleProfissionais = controleProfissionais;
+        this.controleAtendimentos = controleAtendimentos;
+    }
+
+    public List<ProfissionalSaude> listar(Especialidade especialidade, Predicate<ProfissionalSaude> criterioExtra) {
+        Predicate<ProfissionalSaude> porEspecialidade = p -> especialidade == null
+                || p instanceof Especialista e && e.atuaEm(especialidade);
+        return controleProfissionais.ordenar(
+                controleProfissionais.filtrar(profissionalRepository.findAll(), porEspecialidade.and(criterioExtra)),
+                Comparator.comparing((ProfissionalSaude profissional) -> profissional.getNome(), String.CASE_INSENSITIVE_ORDER));
+    }
+
+    public List<ProfissionalSaude> listar(Especialidade especialidade, String categoria) {
+        Predicate<ProfissionalSaude> porCategoria = p -> categoria == null || categoria.isBlank()
+                || categoriaDe(p).equalsIgnoreCase(categoria.trim());
+        return listar(especialidade, porCategoria);
+    }
+
+    public ProfissionalSaude buscarPorId(UUID id) {
+        Predicate<ProfissionalSaude> porId = p -> p.getId().equals(id);
+        return controleProfissionais.buscarPrimeiro(profissionalRepository.findAll(), porId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Profissional não encontrado: " + id));
     }
 
     public ProfissionalSaude cadastrar(ProfissionalRequest dto) {
@@ -49,22 +75,13 @@ public class ProfissionalSaudeService {
         return profissionalRepository.save(profissional);
     }
 
-    public List<ProfissionalSaude> listar(Especialidade especialidade) {
-        if (especialidade == null) {
-            return profissionalRepository.findAll();
-        }
-        return profissionalRepository.findAll().stream()
-                .filter(p -> p instanceof Especialista e && e.getEspecialidade() == especialidade)
-                .toList();
-    }
-
-    public ProfissionalSaude buscarPorId(UUID id) {
-        return profissionalRepository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Profissional não encontrado: " + id));
-    }
-
     public ProfissionalSaude atualizar(UUID id, ProfissionalRequest dto) {
         ProfissionalSaude profissional = buscarPorId(id);
+
+        if (!categoriaDe(profissional).equals(dto.categoria())) {
+            throw new RegraNegocioException("Não é possível alterar a categoria de um profissional já cadastrado");
+        }
+
         verificarRegistroUnico(dto.registroProfissional(), id);
 
         profissional.setNome(dto.nome());
@@ -73,8 +90,8 @@ public class ProfissionalSaudeService {
         profissional.setEmail(dto.email());
 
         if (profissional instanceof Especialista especialista && dto.especialidade() != null
-                && dto.especialidade() != especialista.getEspecialidade()) {
-            if (!atendimentoRepository.findByProfissionalId(id).isEmpty()) {
+                && !especialista.atuaEm(dto.especialidade())) {
+            if (possuiAtendimentos(id)) {
                 throw new RegraNegocioException("Não é possível alterar a especialidade de um profissional que já possui atendimentos");
             }
             especialista.setEspecialidade(dto.especialidade());
@@ -86,52 +103,34 @@ public class ProfissionalSaudeService {
     }
 
     public void remover(UUID id) {
-        buscarPorId(id);
-        if (!atendimentoRepository.findByProfissionalId(id).isEmpty()) {
+        ProfissionalSaude profissional = buscarPorId(id);
+        if (possuiAtendimentos(id)) {
             throw new RegraNegocioException("Não é possível remover um profissional que possui atendimentos registrados");
         }
-        profissionalRepository.deleteById(id);
+        profissionalRepository.delete(profissional);
     }
 
-    public List<ProcedimentoCirurgico> listarProcedimentos(UUID cirurgiaoId) {
-        if (!(buscarPorId(cirurgiaoId) instanceof Cirurgiao cirurgiao)) {
-            throw new RegraNegocioException("O profissional informado não é um cirurgião");
-        }
-        return cirurgiao.getProcedimentosCirurgicos();
-    }
-
-    public boolean estaDisponivel(ProfissionalSaude profissional, LocalDate data, LocalTime horario) {
-        return atendimentoRepository.findByProfissionalId(profissional.getId()).stream()
-                .filter(this::ocupaAgenda)
-                .noneMatch(a -> a.getData().equals(data) && a.getHorario().equals(horario));
-    }
-
-    public void verificarDisponibilidade(ProfissionalSaude profissional, LocalDate data, LocalTime horario) {
-        if (!estaDisponivel(profissional, data, horario)) {
-            throw new RegraNegocioException("O profissional " + profissional.getNome()
-                    + " já possui um atendimento agendado em " + data + " às " + horario);
-        }
-    }
-
-    private boolean ocupaAgenda(Atendimento atendimento) {
-        if (atendimento instanceof Consulta consulta) {
-            return consulta.getStatusConsulta() != StatusConsulta.CANCELADA
-                    && consulta.getStatusConsulta() != StatusConsulta.NAO_COMPARECEU;
-        }
-        if (atendimento instanceof ProcedimentoCirurgico procedimento) {
-            return procedimento.getStatusProcedimentoCirurgico() != StatusProcedimentoCirurgico.CANCELADO;
-        }
-        return false;
+    private boolean possuiAtendimentos(UUID profissionalId) {
+        return controleAtendimentos.existe(atendimentoRepository.findAll(), AtendimentoService.doProfissional(profissionalId));
     }
 
     private void verificarRegistroUnico(String registro, UUID idIgnorado) {
-        if (registro == null) {
-            return;
-        }
-        profissionalRepository.findByRegistroProfissional(registro.trim()).ifPresent(existente -> {
-            if (!existente.getId().equals(idIgnorado)) {
-                throw new RegraNegocioException("Já existe um profissional com o registro " + registro);
-            }
-        });
+        if (registro == null) {return;}
+
+        String registroLimpo = registro.trim();
+        Predicate<ProfissionalSaude> duplicado = p ->
+                p.getRegistroProfissional().equals(registroLimpo) && !p.getId().equals(idIgnorado);
+        if (controleProfissionais.existe(profissionalRepository.findAll(), duplicado)) {
+            throw new RegraNegocioException("Já existe um profissional com o registro " + registroLimpo);
+        };
+    }
+
+    private static String categoriaDe(ProfissionalSaude profissional) {
+        return switch (profissional) {
+            case ClinicoGeral c -> "CLINICO_GERAL";
+            case Especialista e -> "ESPECIALISTA";
+            case Cirurgiao c -> "CIRURGIAO";
+            default -> profissional.getClass().getSimpleName().toUpperCase();
+        };
     }
 }

@@ -1,28 +1,46 @@
 package com.example.MedDesk.model;
 
 import com.example.MedDesk.exception.RegraNegocioException;
+import com.example.MedDesk.model.enums.ModalidadeAtendimento;
 import com.example.MedDesk.model.enums.Prioridade;
 import com.example.MedDesk.model.enums.StatusEmergencia;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+@Entity
+@Table(name = "emergencias")
 public class Emergencia extends Atendimento {
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Prioridade prioridade;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private StatusEmergencia statusEmergencia;
+
+    protected Emergencia() {
+    }
 
     public Emergencia(Paciente paciente, ProfissionalSaude profissionalSaude, Prioridade prioridade) {
         super(paciente, profissionalSaude, LocalDate.now(), LocalTime.now().withSecond(0).withNano(0));
         this.prioridade = prioridade;
         this.statusEmergencia = StatusEmergencia.AGUARDANDO_AVALIACAO;
+        validar();
     }
 
     @Override
     public void validar() {
         validarDadosComuns();
         if (prioridade == null) {
-            throw new RegraNegocioException("A classificação de prioridade é obrigatória no atendimento de emergência");
+            throw new IllegalArgumentException("A classificação de prioridade é obrigatória no atendimento de emergência");
         }
     }
 
@@ -43,8 +61,23 @@ public class Emergencia extends Atendimento {
     }
 
     @Override
+    public ModalidadeAtendimento getModalidade() {
+        return ModalidadeAtendimento.EMERGENCIA;
+    }
+
+    @Override
+    public String getSituacao() {
+        return statusEmergencia.name();
+    }
+
+    @Override
+    public boolean ocupaAgenda() {
+        return statusEmergencia != StatusEmergencia.CONCLUIDO;
+    }
+
+    @Override
     public String exibirInformacoes() {
-        return super.exibirInformacoes() + " | Prioridade: " + prioridade + " | Status: " + statusEmergencia;
+        return super.exibirInformacoes() + " | Prioridade: " + prioridade;
     }
 
     public Prioridade getPrioridade() { return prioridade; }

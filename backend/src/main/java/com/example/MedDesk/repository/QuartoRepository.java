@@ -1,13 +1,7 @@
 package com.example.MedDesk.repository;
 
 import com.example.MedDesk.model.Quarto;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-@Repository
-public class QuartoRepository extends RepositorioEmMemoria<Quarto, Integer> {
-
-    @Override
-    protected Integer obterId(Quarto quarto) {
-        return quarto.getNumeroIdentificacao();
-    }
+public interface QuartoRepository extends JpaRepository<Quarto, Integer> {
 }

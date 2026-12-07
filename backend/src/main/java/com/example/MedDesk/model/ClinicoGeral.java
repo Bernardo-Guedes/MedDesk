@@ -1,18 +1,16 @@
 package com.example.MedDesk.model;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 
+@Entity
+@Table(name = "clinicos_gerais")
 public class ClinicoGeral extends ProfissionalSaude {
+
+    protected ClinicoGeral() {
+    }
 
     public ClinicoGeral(String nome, String registroProfissional, String telefone, String email) {
         super(nome, registroProfissional, telefone, email);
-    }
-
-    public ConsultaEspecializada encaminhar(Paciente paciente, Especialista especialista,
-                                           LocalDate data, LocalTime horario) {
-        ConsultaEspecializada consulta = new ConsultaEspecializada(especialista.getEspecialidade());
-        consulta.agendar(paciente, especialista, data, horario);
-        return consulta;
     }
 }

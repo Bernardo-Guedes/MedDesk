@@ -11,8 +11,8 @@ public record PacienteRequest(
         @NotBlank String nome,
         @NotBlank String cpf,
         @NotNull @Past LocalDate dataNascimento,
-        String telefone,
-        String endereco,
-        @Email String email
+        @NotBlank String telefone,
+        @NotBlank String endereco,
+        @NotBlank @Email String email
 ) {
 }

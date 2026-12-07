@@ -1,7 +1,10 @@
 package com.example.MedDesk.controller;
 
 import com.example.MedDesk.dto.PacienteRequest;
+import com.example.MedDesk.model.Atendimento;
 import com.example.MedDesk.model.HistoricoMedico;
+import com.example.MedDesk.model.enums.ModalidadeAtendimento;
+import com.example.MedDesk.service.AtendimentoService;
 import com.example.MedDesk.model.Paciente;
 import com.example.MedDesk.service.PacienteService;
 import jakarta.validation.Valid;
@@ -17,9 +20,11 @@ import java.util.UUID;
 public class PacienteController {
 
     private final PacienteService pacienteService;
+    private final AtendimentoService atendimentoService;
 
-    public PacienteController(PacienteService pacienteService) {
+    public PacienteController(PacienteService pacienteService, AtendimentoService atendimentoService) {
         this.pacienteService = pacienteService;
+        this.atendimentoService = atendimentoService;
     }
 
     @PostMapping
@@ -28,8 +33,13 @@ public class PacienteController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Paciente>> listar() {
-        return ResponseEntity.ok(pacienteService.listar());
+    public ResponseEntity<List<Paciente>> listar(@RequestParam(required = false) String nome) {
+        return ResponseEntity.ok(pacienteService.listar(nome));
+    }
+
+    @GetMapping("/cpf/{cpf}")
+    public ResponseEntity<Paciente> buscarPorCpf(@PathVariable String cpf) {
+        return ResponseEntity.ok(pacienteService.buscarPorCpf(cpf));
     }
 
     @GetMapping("/{id}")
@@ -46,6 +56,14 @@ public class PacienteController {
     public ResponseEntity<Void> remover(@PathVariable UUID id) {
         pacienteService.remover(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/atendimentos")
+    public ResponseEntity<List<Atendimento>> listarAtendimentos(@PathVariable UUID id,
+                                                                @RequestParam(required = false) ModalidadeAtendimento modalidade,
+                                                                @RequestParam(required = false) String situacao) {
+        pacienteService.buscarPorId(id);
+        return ResponseEntity.ok(atendimentoService.filtrar(id, null, modalidade, situacao));
     }
 
     @GetMapping("/{id}/historico")

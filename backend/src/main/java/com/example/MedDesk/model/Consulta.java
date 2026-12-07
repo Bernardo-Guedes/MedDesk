@@ -3,32 +3,32 @@ package com.example.MedDesk.model;
 import com.example.MedDesk.exception.RegraNegocioException;
 import com.example.MedDesk.model.enums.StatusConsulta;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Arrays;
 
-public abstract class Consulta extends Atendimento implements Agendavel {
+@Entity
+@Table(name = "consultas")
+public abstract class Consulta extends Atendimento{
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private StatusConsulta statusConsulta;
 
     protected Consulta() {
-        super();
     }
 
-    @Override
-    public Atendimento agendar(Paciente paciente, ProfissionalSaude profissional,
+    public Consulta(Paciente paciente, ProfissionalSaude profissional,
                                LocalDate data, LocalTime horario) {
-        if (statusConsulta != null) {
-            throw new RegraNegocioException("Esta consulta já foi agendada. Para remarcar, crie um novo agendamento");
-        }
-        validarDataFutura(data, horario);
-        setPaciente(paciente);
-        setProfissionalSaude(profissional);
-        setData(data);
-        setHorario(horario);
-        validar();
+        super(paciente, profissional, data, horario);
+        validarDadosComuns();
         this.statusConsulta = StatusConsulta.AGENDADA;
-        return this;
     }
 
     public void confirmar() {
@@ -56,22 +56,37 @@ public abstract class Consulta extends Atendimento implements Agendavel {
         this.statusConsulta = StatusConsulta.NAO_COMPARECEU;
     }
 
+    public void reagendar(LocalDate novaData, LocalTime novoHorario) {
+        exigirStatus("reagendar", StatusConsulta.AGENDADA, StatusConsulta.CONFIRMADA,
+                StatusConsulta.CANCELADA, StatusConsulta.NAO_COMPARECEU);
+        if (novaData == null || novoHorario == null) {
+            throw new IllegalArgumentException("Nova data e novo horário são obrigatórios");
+        }
+        setData(novaData);
+        setHorario(novoHorario);
+        this.statusConsulta = StatusConsulta.AGENDADA;
+    }
+
     @Override
     public void registrarObservacoes(String observacoes) {
         exigirStatus("registrar observações", StatusConsulta.EM_ATENDIMENTO, StatusConsulta.CONCLUIDA);
         super.registrarObservacoes(observacoes);
     }
 
-    private void exigirStatus(String acao, StatusConsulta... permitidos) {
-        boolean permitido = Arrays.asList(permitidos).contains(statusConsulta);
-        if (!permitido) {
+    protected void exigirStatus(String acao, StatusConsulta... permitidos) {
+        if (!Arrays.asList(permitidos).contains(statusConsulta)) {
             throw new RegraNegocioException("Não é possível " + acao + ": a consulta está com status " + statusConsulta);
         }
     }
 
     @Override
-    public String exibirInformacoes() {
-        return super.exibirInformacoes() + " | Status: " + statusConsulta;
+    public String getSituacao() {
+        return statusConsulta.name();
+    }
+
+    @Override
+    public boolean ocupaAgenda() {
+        return statusConsulta != StatusConsulta.CANCELADA && statusConsulta != StatusConsulta.NAO_COMPARECEU;
     }
 
     public StatusConsulta getStatusConsulta() { return statusConsulta; }

@@ -7,13 +7,13 @@ import jakarta.validation.constraints.Pattern;
 
 public record ProfissionalRequest(
         @NotBlank
-        @Pattern(regexp = "CLINICO_GERAL|ESPECIALISTA|CIRURGIAO",
-                message = "deve ser CLINICO_GERAL, ESPECIALISTA ou CIRURGIAO")
+        @Pattern(regexp = "^(CLINICO_GERAL|ESPECIALISTA|CIRURGIAO)$",
+                message = "Categoria inválida.")
         String categoria,
         @NotBlank String nome,
         @NotBlank String registroProfissional,
-        String telefone,
-        @Email String email,
+        @NotBlank String telefone,
+        @NotBlank @Email String email,
         Especialidade especialidade,
         String atuacaoCirurgica
 ) {

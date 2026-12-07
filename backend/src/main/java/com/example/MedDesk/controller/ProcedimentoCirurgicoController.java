@@ -25,13 +25,14 @@ public class ProcedimentoCirurgicoController {
 
     @PostMapping
     public ResponseEntity<ProcedimentoCirurgico> agendar(@RequestBody @Valid ProcedimentoCirurgicoRequest dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(procedimentoService.agendar(dto));
+        return ResponseEntity.status(HttpStatus.CREATED).body(procedimentoService.registrar(dto));
     }
 
     @GetMapping
     public ResponseEntity<List<ProcedimentoCirurgico>> listar(
-            @RequestParam(required = false) StatusProcedimentoCirurgico status) {
-        return ResponseEntity.ok(procedimentoService.listar(status));
+            @RequestParam(required = false) StatusProcedimentoCirurgico status,
+            @RequestParam(required = false) UUID cirurgiaoId) {
+        return ResponseEntity.ok(procedimentoService.listar(status, cirurgiaoId));
     }
 
     @GetMapping("/{id}")

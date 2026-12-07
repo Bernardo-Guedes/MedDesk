@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/quartos")
@@ -31,6 +32,11 @@ public class QuartoController {
         return ResponseEntity.ok(quartoService.listar(situacao));
     }
 
+    @GetMapping("/indicadores")
+    public ResponseEntity<Map<SituacaoQuarto, Long>> quantidadePorSituacao() {
+        return ResponseEntity.ok(quartoService.quantidadePorSituacao());
+    }
+
     @GetMapping("/{numero}")
     public ResponseEntity<Quarto> buscarPorNumero(@PathVariable int numero) {
         return ResponseEntity.ok(quartoService.buscarPorNumero(numero));
@@ -45,5 +51,10 @@ public class QuartoController {
     public ResponseEntity<Void> remover(@PathVariable int numero) {
         quartoService.remover(numero);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/quantidade")
+    public ResponseEntity<Long> quantidadePorSituacao(@RequestParam SituacaoQuarto situacao) {
+        return ResponseEntity.ok(quartoService.quantidadePorSituacao(situacao));
     }
 }

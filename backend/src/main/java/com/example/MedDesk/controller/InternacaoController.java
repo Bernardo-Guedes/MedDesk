@@ -24,12 +24,13 @@ public class InternacaoController {
 
     @PostMapping
     public ResponseEntity<Internacao> internar(@RequestBody @Valid InternacaoRequest dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(internacaoService.internar(dto));
+        return ResponseEntity.status(HttpStatus.CREATED).body(internacaoService.registrar(dto));
     }
 
     @GetMapping
-    public ResponseEntity<List<Internacao>> listar(@RequestParam(required = false) Boolean ativas) {
-        return ResponseEntity.ok(internacaoService.listar(ativas));
+    public ResponseEntity<List<Internacao>> listar(@RequestParam(required = false) Boolean ativas,
+                                                   @RequestParam(required = false) Integer numeroQuarto) {
+        return ResponseEntity.ok(internacaoService.listar(ativas, numeroQuarto));
     }
 
     @GetMapping("/{id}")

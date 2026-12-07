@@ -4,9 +4,11 @@ import com.example.MedDesk.dto.ProfissionalRequest;
 import com.example.MedDesk.model.ProcedimentoCirurgico;
 import com.example.MedDesk.model.ProfissionalSaude;
 import com.example.MedDesk.model.enums.Especialidade;
-import com.example.MedDesk.service.ConsultaService;
+import com.example.MedDesk.service.AtendimentoService;
+import com.example.MedDesk.service.ProcedimentoCirurgicoService;
 import com.example.MedDesk.service.ProfissionalSaudeService;
 import jakarta.validation.Valid;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,12 +24,15 @@ import java.util.UUID;
 public class ProfissionalSaudeController {
 
     private final ProfissionalSaudeService profissionalService;
-    private final ConsultaService consultaService;
+    private final AtendimentoService atendimentoService;
+    private final ProcedimentoCirurgicoService procedimentoService;
 
     public ProfissionalSaudeController(ProfissionalSaudeService profissionalService,
-                                       ConsultaService consultaService) {
+                                       AtendimentoService atendimentoService,
+                                       ProcedimentoCirurgicoService procedimentoService) {
         this.profissionalService = profissionalService;
-        this.consultaService = consultaService;
+        this.atendimentoService = atendimentoService;
+        this.procedimentoService = procedimentoService;
     }
 
     @PostMapping
@@ -36,16 +41,17 @@ public class ProfissionalSaudeController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ProfissionalSaude>> listar(@RequestParam(required = false) Especialidade especialidade) {
-        return ResponseEntity.ok(profissionalService.listar(especialidade));
+    public ResponseEntity<List<ProfissionalSaude>> listar(@RequestParam(required = false) Especialidade especialidade,
+                                                          @RequestParam(required = false) String categoria) {
+        return ResponseEntity.ok(profissionalService.listar(especialidade, categoria));
     }
 
     @GetMapping("/disponiveis")
     public ResponseEntity<List<ProfissionalSaude>> listarDisponiveis(
-            @RequestParam Especialidade especialidade,
+            @RequestParam(required = false) Especialidade especialidade,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
             @RequestParam @DateTimeFormat(pattern = "HH:mm") LocalTime horario) {
-        return ResponseEntity.ok(consultaService.consultarProfissionaisDisponiveis(especialidade, data, horario));
+        return ResponseEntity.ok(atendimentoService.listarProfissionaisDisponiveis(especialidade, data, horario));
     }
 
     @GetMapping("/{id}")
@@ -66,6 +72,12 @@ public class ProfissionalSaudeController {
 
     @GetMapping("/{id}/procedimentos")
     public ResponseEntity<List<ProcedimentoCirurgico>> listarProcedimentos(@PathVariable UUID id) {
-        return ResponseEntity.ok(profissionalService.listarProcedimentos(id));
+        profissionalService.buscarPorId(id);
+        return ResponseEntity.ok(procedimentoService.listar(null, id));
+    }
+
+    @GetMapping("/{id}/quantidade-atendimentos")
+    public ResponseEntity<Long> quantidadeDeAtendimentos(@PathVariable UUID id) {
+        return ResponseEntity.ok(atendimentoService.quantidadeDoProfissional(id));
     }
 }

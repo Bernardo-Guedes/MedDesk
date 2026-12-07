@@ -1,86 +1,76 @@
 package com.example.MedDesk.service;
 
 import com.example.MedDesk.dto.InternacaoRequest;
-import com.example.MedDesk.exception.RecursoNaoEncontradoException;
-import com.example.MedDesk.exception.RegraNegocioException;
+import com.example.MedDesk.exception.AtendimentoIndisponivelException;
 import com.example.MedDesk.model.Internacao;
-import com.example.MedDesk.model.Paciente;
-import com.example.MedDesk.model.ProfissionalSaude;
 import com.example.MedDesk.model.Quarto;
-import com.example.MedDesk.repository.AtendimentoRepository;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 @Service
+@Transactional
 public class InternacaoService {
 
-    private final AtendimentoRepository atendimentoRepository;
-    private final PacienteService pacienteService;
-    private final ProfissionalSaudeService profissionalService;
     private final QuartoService quartoService;
+    private final AtendimentoService atendimentoService;
 
-    public InternacaoService(AtendimentoRepository atendimentoRepository,
-                             PacienteService pacienteService,
-                             ProfissionalSaudeService profissionalService,
-                             QuartoService quartoService) {
-        this.atendimentoRepository = atendimentoRepository;
-        this.pacienteService = pacienteService;
-        this.profissionalService = profissionalService;
+    public InternacaoService(QuartoService quartoService,
+                             AtendimentoService atendimentoService) {
         this.quartoService = quartoService;
+        this.atendimentoService = atendimentoService;
     }
 
-    public Internacao internar(InternacaoRequest dto) {
-        Paciente paciente = pacienteService.buscarPorId(dto.pacienteId());
-        ProfissionalSaude profissional = profissionalService.buscarPorId(dto.profissionalId());
+    public Internacao registrar(InternacaoRequest dto) {
         Quarto quarto = quartoService.buscarPorNumero(dto.numeroQuarto());
+        return atendimentoService.registrar(dto.pacienteId(), dto.profissionalId(),
+            (paciente, profissional) -> {
+                Predicate<Internacao> doPaciente = i -> i.getPaciente().getId().equals(paciente.getId());
+                if (!atendimentoService.listarPorTipo(Internacao.class, doPaciente.and((Internacao internacao) -> internacao.isAtiva())).isEmpty()) {
+                    throw new AtendimentoIndisponivelException("O paciente" + paciente.getNome() + "já possui uma internação ativa");
+                }
 
-        boolean jaInternado = atendimentoRepository.findAllByTipo(Internacao.class).stream()
-                .anyMatch(i -> i.getPaciente().equals(paciente) && i.getDataEfetivaAlta() == null);
-        if (jaInternado) {
-            throw new RegraNegocioException("O paciente já possui uma internação ativa");
-        }
-
-        Internacao internacao = new Internacao(paciente, profissional, quarto, dto.dataPrevistaAlta());
-        internacao.validar();
-        quarto.adicionarPaciente(paciente);
-
-        if (dto.observacoes() != null && !dto.observacoes().isBlank()) {
-            internacao.registrarObservacoes(dto.observacoes());
-            paciente.getHistoricoMedico().adicionarInformacaoRelevante(
-                    internacao.getData() + " - Internação: " + dto.observacoes().trim());
-        }
-
-        atendimentoRepository.save(internacao);
-        paciente.getHistoricoMedico().adicionarAtendimento(internacao);
-        return internacao;
+                Internacao internacao = new Internacao(paciente, profissional, quarto, dto.dataPrevistaAlta());
+                if (dto.observacoes() != null && !dto.observacoes().isBlank()) {
+                    internacao.registrarObservacoes(dto.observacoes());
+                    atendimentoService.registrarNoHistorico(internacao, "Internação: " + internacao.getObservacoes());
+                }
+                return internacao;
+            });
     }
 
-    public List<Internacao> listar(Boolean ativas) {
-        return atendimentoRepository.findAllByTipo(Internacao.class).stream()
-                .filter(i -> ativas == null || ativas == (i.getDataEfetivaAlta() == null))
-                .toList();
+    public List<Internacao> listar(Boolean ativas, Integer numeroQuarto) {
+        Predicate<Internacao> filtro = i -> ativas == null || ativas == i.isAtiva();
+        if (numeroQuarto != null) {
+            filtro = filtro.and(i -> i.getQuarto().getNumeroIdentificacao() == numeroQuarto);
+        }
+        return atendimentoService.listarPorTipo(Internacao.class, filtro);
     }
 
     public Internacao buscarPorId(UUID id) {
-        return atendimentoRepository.findById(id)
-                .filter(Internacao.class::isInstance)
-                .map(Internacao.class::cast)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Internação não encontrada: " + id));
+        return atendimentoService.buscarPorId(Internacao.class, id, "Internação");
     }
 
     public Internacao registrarAlta(UUID id) {
-        Internacao internacao = buscarPorId(id);
-        internacao.registrarAlta();
-        return (Internacao) atendimentoRepository.save(internacao);
+        return alterar(id, i -> {
+            i.registrarAlta();
+            atendimentoService.registrarNoHistorico(i, "Alta da internação no quarto " + i.getQuarto().getNumeroIdentificacao());
+        });
     }
 
     public Internacao registrarObservacoes(UUID id, String observacao) {
-        Internacao internacao = buscarPorId(id);
-        internacao.registrarObservacoes(observacao);
-        internacao.getPaciente().getHistoricoMedico()
-                .adicionarInformacaoRelevante(internacao.getData() + " - Internação: " + observacao.trim());
-        return (Internacao) atendimentoRepository.save(internacao);
+        return alterar(id, i -> {
+            i.registrarObservacoes(observacao);
+            atendimentoService.registrarNoHistorico(i, "Internação: " + i.getObservacoes());
+        });
+    }
+
+    private Internacao alterar(UUID id, Consumer<Internacao> acao) {
+        return atendimentoService.alterar(Internacao.class, id, "Internação", acao);
     }
 }
