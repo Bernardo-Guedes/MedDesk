@@ -102,6 +102,10 @@ public class Quarto {
     public SituacaoQuarto getSituacaoAtual() { return situacaoAtual; }
     public List<Paciente> getPacientes() { return Collections.unmodifiableList(pacientes); }
 
+    public int getVagasDisponiveis() {
+        return capacidadeMaximaPacientes - pacientes.size();
+    }
+
     public void setAndar(int andar) {
         if (andar < 0) {
             throw new IllegalArgumentException("O andar não pode ser negativo");
