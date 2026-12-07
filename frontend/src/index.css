@@ -32,3 +32,36 @@
   --cor-fundo-tipo: #f1f5f9;
   --cor-borda-suave: #f0f2f5;  
 }
+
+@layer base {
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230066ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 1rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  select:enabled:hover {
+    border-color: var(--color-destaque);
+    background-color: white;
+  }
+
+  select:focus-visible {
+    border-color: var(--color-principal);
+    outline: 2px solid var(--color-destaque);
+    outline-offset: 2px;
+  }
+
+  select:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+
+  select option {
+    color: #334155;
+    background-color: white;
+  }
+}

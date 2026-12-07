@@ -76,14 +76,14 @@ function FormularioEncaminhamento({ consulta, aoEncaminhar }: { consulta: Consul
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <label htmlFor="enc-especialidade" className={rotulo}>Especialidade</label>
-          <select id="enc-especialidade" value={especialidade} onChange={(e) => { setEspecialidade(e.target.value); setEspecialistaId(""); }} className={campoEdicao} required>
+          <select id="enc-especialidade" value={especialidade} onChange={(e) => { setEspecialidade(e.target.value); setEspecialistaId(""); }} className={`${campoEdicao} appearance-none pr-11`} required>
             <option value="" disabled>Selecione</option>
             {especialidades.map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
           </select>
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="enc-especialista" className={rotulo}>Especialista</label>
-          <select id="enc-especialista" value={especialistaId} onChange={(e) => setEspecialistaId(e.target.value)} className={campoEdicao} required disabled={!especialidade}>
+          <select id="enc-especialista" value={especialistaId} onChange={(e) => setEspecialistaId(e.target.value)} className={`${campoEdicao} appearance-none pr-11`} required disabled={!especialidade}>
             <option value="" disabled>{especialistas.carregando ? "Carregando..." : "Selecione"}</option>
             {(especialistas.dados ?? []).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
           </select>

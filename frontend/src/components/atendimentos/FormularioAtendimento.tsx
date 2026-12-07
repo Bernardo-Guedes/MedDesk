@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { BotaoPerigo, BotaoPrincipal } from "@/components/interface/Botao";
+import SeletorBusca from "@/components/interface/SeletorBusca";
 import SeletorTipoAtendimento, { type TipoFormulario } from "./SeletorTipoAtendimento";
 import { mensagemDeErro, useApi } from "@/hooks/useApi";
 import { pacientesService } from "@/services/pacientes";
@@ -152,6 +153,7 @@ function FormularioAtendimento() {
           : tiposComAgenda.includes(tipo) && data && horario
             ? "Mostrando apenas profissionais livres na data e horário escolhidos."
             : "";
+  const opcoesPacientes = (pacientes.dados ?? []).map((p) => `${p.nome} (${formatarCpf(p.cpf)})`);
 
   return (
     <div className="mx-auto mt-8 max-w-3xl rounded-2xl bg-white p-5 shadow-sm md:p-8">
@@ -166,25 +168,21 @@ function FormularioAtendimento() {
           }}
         />
 
-        <div className="flex flex-col gap-2">
-          <label htmlFor="paciente-atendimento" className={rotulo}>Paciente</label>
-          <input
+        <SeletorBusca
             id="paciente-atendimento"
-            list="pacientes-atendimento"
-            placeholder={pacientes.carregando ? "Carregando pacientes..." : "Digite para pesquisar ou selecione o paciente..."}
-            className={campo}
-            value={pacienteTexto}
-            onChange={(e) => {
-              setPacienteTexto(e.target.value);
+            rotulo="Paciente"
+            valor={pacienteTexto}
+            onChange={(valor) => {
+              setPacienteTexto(valor);
               setConsultaOrigemId("");
             }}
+            opcoes={opcoesPacientes}
+            placeholder={pacientes.carregando ? "Carregando pacientes..." : "Digite para pesquisar ou selecione o paciente..."}
+            mensagemVazia={pacientes.carregando ? "Carregando pacientes..." : "Nenhum paciente encontrado."}
             required
+            disabled={pacientes.carregando}
           />
-          <datalist id="pacientes-atendimento">
-            {(pacientes.dados ?? []).map((p) => <option key={p.id} value={`${p.nome} (${formatarCpf(p.cpf)})`} />)}
-          </datalist>
-          {pacientes.erro && <p role="alert" className="text-sm text-red-700">{pacientes.erro}</p>}
-        </div>
+        {pacientes.erro && <p role="alert" className="text-sm text-red-700">{pacientes.erro}</p>}
 
         {tipo === "especializado" && (
           <>
@@ -194,7 +192,7 @@ function FormularioAtendimento() {
                 id="consulta-origem"
                 value={consultaOrigemId}
                 onChange={(e) => setConsultaOrigemId(e.target.value)}
-                className={campo}
+                className={`${campo} appearance-none pr-11`}
                 required
                 disabled={!pacienteId}
               >
@@ -222,7 +220,7 @@ function FormularioAtendimento() {
                   setEspecialidade(e.target.value);
                   setProfissionalTexto("");
                 }}
-                className={campo}
+                className={`${campo} appearance-none pr-11`}
                 required
               >
                 <option value="" disabled>Selecione a especialidade</option>
@@ -245,24 +243,17 @@ function FormularioAtendimento() {
           </div>
         )}
 
-        <div className="flex flex-col gap-2">
-          <label htmlFor="profissional-atendimento" className={rotulo}>
-            {tipo === "cirurgia" ? "Cirurgião Responsável" : tipo === "especializado" ? "Especialista" : "Profissional Responsável"}
-          </label>
-          <input
+        <SeletorBusca
             id="profissional-atendimento"
-            list="profissionais-atendimento"
+            rotulo={tipo === "cirurgia" ? "Cirurgião Responsável" : tipo === "especializado" ? "Especialista" : "Profissional Responsável"}
+            valor={profissionalTexto}
+            onChange={setProfissionalTexto}
+            opcoes={listaProfissionais.map(textoProfissional)}
             placeholder="Digite para pesquisar o profissional..."
-            className={campo}
-            value={profissionalTexto}
-            onChange={(e) => setProfissionalTexto(e.target.value)}
+            mensagemVazia="Nenhum profissional encontrado."
             required
           />
-          <datalist id="profissionais-atendimento">
-            {listaProfissionais.map((p) => <option key={p.id} value={textoProfissional(p)} />)}
-          </datalist>
-          {avisoProfissionais && <p className="text-sm text-slate-600">{avisoProfissionais}</p>}
-        </div>
+        {avisoProfissionais && <p className="text-sm text-slate-600">{avisoProfissionais}</p>}
 
         {tipo === "rotina" && (
           <div className="flex flex-col gap-2">
@@ -274,7 +265,7 @@ function FormularioAtendimento() {
         {tipo === "emergencia" && (
           <div className="flex flex-col gap-2">
             <label htmlFor="prioridade-emergencia" className={rotulo}>Prioridade</label>
-            <select id="prioridade-emergencia" value={prioridade} onChange={(e) => setPrioridade(e.target.value)} className={campo} required>
+            <select id="prioridade-emergencia" value={prioridade} onChange={(e) => setPrioridade(e.target.value)} className={`${campo} appearance-none pr-11`} required>
               <option value="" disabled>Selecione a prioridade</option>
               {prioridades.map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
             </select>
@@ -291,7 +282,7 @@ function FormularioAtendimento() {
               </div>
               <div className="flex flex-col gap-2">
                 <label htmlFor="sala-cirurgia" className={rotulo}>Sala cirúrgica</label>
-                <select id="sala-cirurgia" value={numeroSala} onChange={(e) => setNumeroSala(e.target.value)} className={campo} required disabled={!data || !horario}>
+                <select id="sala-cirurgia" value={numeroSala} onChange={(e) => setNumeroSala(e.target.value)} className={`${campo} appearance-none pr-11`} required disabled={!data || !horario}>
                   <option value="" disabled>
                     {!data || !horario ? "Informe data e horário primeiro" : salas.carregando ? "Carregando salas..." : "Selecione uma sala livre"}
                   </option>
@@ -327,7 +318,7 @@ function FormularioAtendimento() {
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="flex flex-col gap-2">
                 <label htmlFor="quarto-atendimento" className={rotulo}>Quarto</label>
-                <select id="quarto-atendimento" value={numeroQuarto} onChange={(e) => setNumeroQuarto(e.target.value)} className={campo} required>
+                <select id="quarto-atendimento" value={numeroQuarto} onChange={(e) => setNumeroQuarto(e.target.value)} className={`${campo} appearance-none pr-11`} required>
                   <option value="" disabled>{quartos.carregando ? "Carregando quartos..." : "Selecione o quarto disponível"}</option>
                   {(quartos.dados ?? []).map((q) => {
                     const vagas = q.capacidadeMaximaPacientes - q.pacientes.length;

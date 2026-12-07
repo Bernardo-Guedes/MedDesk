@@ -39,7 +39,7 @@ function SeletorProfissional() {
             id="seletor-profissional"
             value={escolhido}
             onChange={(e) => setEscolhido(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-base text-slate-700 outline-none focus:border-principal focus:ring-2 focus:ring-destaque"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-11 text-base text-slate-700 outline-none focus:border-principal focus:ring-2 focus:ring-destaque"
             required
           >
             <option value="" disabled>Selecione um profissional</option>
