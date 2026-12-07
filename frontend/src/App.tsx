@@ -4,6 +4,7 @@ import EstruturaPrincipal from "@/components/estrutura/EstruturaPrincipal";
 import Pagina from "@/components/estrutura/Pagina";
 import DashboardAdmin from "@/admin/pages/DashboardAdmin";
 import Pacientes from "@/admin/pages/Pacientes";
+import CriarPaciente from "@/admin/pages/CriarPaciente";
 import Profissionais from "@/admin/pages/Profissionais";
 import Internacoes from "@/admin/pages/Internacoes";
 import SalasCirurgicas, { DetalhesSalaCirurgica } from "@/admin/pages/SalasCirurgicas";
@@ -40,6 +41,7 @@ const menuProfissional = [
 const rotasAdmin = [
   { path: "/admin/", titulo: "Dashboard", Componente: DashboardAdmin },
   { path: "/admin/pacientes", titulo: "Pacientes", Componente: Pacientes },
+  { path: "/admin/pacientes/novo", titulo: "Cadastrar Paciente", Componente: CriarPaciente },
   { path: "/admin/pacientes/:pacienteId", titulo: "Detalhes do Paciente", Componente: DetalhesPaciente },
   { path: "/admin/profissionais", titulo: "Profissionais", Componente: Profissionais },
   { path: "/admin/internacoes", titulo: "Quartos", Componente: Internacoes },

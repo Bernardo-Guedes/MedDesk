@@ -1,6 +1,6 @@
 import PainelFiltros from "@/components/interface/PainelFiltros";
 import ItemLista from "@/components/interface/ItemLista";
-import { User } from "lucide-react";
+import { User, UserRoundPlus } from "lucide-react";
 import CampoBusca from "@/components/interface/CampoBusca";
 import { Carregando, MensagemErro } from "@/components/interface/EstadoCarregamento";
 import { useState } from "react";
@@ -30,12 +30,21 @@ function Pacientes() {
       <div className="mt-8">
         <div className="mx-10">
           <PainelFiltros>
-            <CampoBusca
-              value={busca}
-              onChange={setBusca}
-              placeholder="Buscar por nome do paciente"
-              className="w-full max-w-84"
-            />
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <CampoBusca
+                value={busca}
+                onChange={setBusca}
+                placeholder="Buscar por nome do paciente"
+                className="w-full max-w-84"
+              />
+              <Link
+                to="/admin/pacientes/novo"
+                className="inline-flex items-center gap-2 rounded-full bg-principal px-4 py-2 font-semibold text-white transition-colors hover:bg-principal-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+              >
+                <UserRoundPlus size={18} aria-hidden="true" />
+                Cadastrar paciente
+              </Link>
+            </div>
           </PainelFiltros>
         </div>
         {carregando ? (

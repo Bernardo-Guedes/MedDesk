@@ -272,6 +272,7 @@ Os espaços abaixo cobrem todas as rotas de tela definidas no frontend. Salve as
 | :--- | :---: |
 | Dashboard (`/admin/`) | ![Dashboard administrativo](docs/screenshots/dashboard-administrativo.png) |
 | Lista de pacientes (`/admin/pacientes`) | ![Lista de pacientes](docs/screenshots/pacientes.png) |
+| Cadastro de paciente (`/admin/pacientes/novo`) | ![Cadastro de paciente](docs/screenshots/cadastro-paciente.png) |
 | Detalhes do paciente (`/admin/pacientes/1`) | ![Detalhes do paciente](docs/screenshots/detalhes-paciente.png) |
 | Profissionais (`/admin/profissionais`) | ![Lista de profissionais](docs/screenshots/profissionais.png) |
 | Internações e quartos (`/admin/internacoes`) | ![Internações e quartos](docs/screenshots/internacoes-quartos.png) |
