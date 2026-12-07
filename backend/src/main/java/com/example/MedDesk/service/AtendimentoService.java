@@ -195,6 +195,7 @@ public class AtendimentoService {
 
         return profissionalService.listar(null, p -> true).stream()
                 .map(p -> new IndicadorProfissionalResponse(p.getId(), p.getNome(),
+                        ProfissionalSaudeService.categoriaDe(p),
                         porProfissional.getOrDefault(p.getId(), 0L)))
                 .sorted(Comparator.comparingLong((IndicadorProfissionalResponse r) -> r.quantidadeAtendimentos()).reversed())
                 .toList();

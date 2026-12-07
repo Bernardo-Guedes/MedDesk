@@ -125,7 +125,7 @@ public class ProfissionalSaudeService {
         };
     }
 
-    private static String categoriaDe(ProfissionalSaude profissional) {
+    public static String categoriaDe(ProfissionalSaude profissional) {
         return switch (profissional) {
             case ClinicoGeral c -> "CLINICO_GERAL";
             case Especialista e -> "ESPECIALISTA";
