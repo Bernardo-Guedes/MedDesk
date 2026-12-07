@@ -17,7 +17,7 @@ export type Situacao =
 export type Prioridade = "Crítica" | "Alta" | "Moderada" | "Baixa";
 
 export type Atendimento = {
-  id: number;
+  id: string;
   paciente: string;
   profissional: string;
   data: string;
