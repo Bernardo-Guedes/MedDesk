@@ -57,8 +57,6 @@ O MedDesk é um sistema de informação hospitalar criado para explorar a organi
 
 O backend implementa uma API REST com regras de negócio e persistência relacional. O frontend oferece telas administrativas e para profissionais da saúde, mas, atualmente, utiliza dados de exemplo e ainda não está integrado à API.
 
-> **Uso acadêmico:** esta aplicação é um protótipo de estudo, não um sistema clínico pronto para produção. Não utilize dados pessoais ou informações reais de saúde.
-
 ---
 
 ## ✨ Funcionalidades principais
@@ -123,9 +121,9 @@ O PostgreSQL foi escolhido por ser um banco relacional maduro, com suporte amplo
 
 O domínio usa herança e polimorfismo para representar profissionais e modalidades de atendimento. As entidades JPA incluem pacientes, profissionais, atendimentos, internações, quartos e salas cirúrgicas.
 
-| Diagrama UML — Sprint 1 | Diagrama UML — Sprint 2 |
+| Diagrama UML — Sprint 1 | Diagrama UML — Sprint 2 | Diagrama UML — Sprint 3 |
 | :---: | :---: |
-| [Visualizar PDF](docs/Diagrama%20UML%20-%20Trabalho%20Programação%20Modular.pdf) | [Visualizar PDF](docs/Diagrama%20UML%20-%20Sprint%2002%20-%20Trabalho%20de%20Programação%20Modular.pdf) |
+| [Visualizar PDF](docs/Diagrama%20UML%20Sprint%201.pdf) | [Visualizar PDF](docs/Diagrama%20UML%20Sprint%202.pdf) | [Visualizar PDF](docs/Diagrama%20UML%20Sprint%203.pdf) |
 
 ---
 
@@ -334,10 +332,12 @@ npm run lint
 
 ## 📖 Documentação
 
-- [Diagrama UML — Trabalho de Programação Modular](docs/Diagrama%20UML%20-%20Trabalho%20Programação%20Modular.pdf)
-- [Diagrama UML — Sprint 2](docs/Diagrama%20UML%20-%20Sprint%2002%20-%20Trabalho%20de%20Programação%20Modular.pdf)
-- [Cartões CRC — Sistema Médico](docs/Cartoes_CRC_Sistema_Medico.pdf)
-- [Cartões CRC — MedDesk Sprint 2](docs/Cartões%20CRC%20-%20MedDesk%20-%20Sprint%2002.pdf)
+- [Diagrama UML — Sprint 1](docs/Diagrama%20UML%20Sprint%201.pdf)
+- [Diagrama UML — Sprint 2](docs/Diagrama%20UML%20Sprint%202.pdf)
+- [Diagrama UML — Sprint 3](docs/Diagrama%20UML%20Sprint%203.pdf)
+- [Cartões CRC — Sprint 1](docs/Cartões%20CRC%20-%20MedDesk%20-%20Sprint%201.pdf)
+- [Cartões CRC — Sprint 2](docs/Cartões%20CRC%20-%20MedDesk%20-%20Sprint%202.pdf)
+- [Cartões CRC — Sprint 3](docs/Cartões%20CRC%20-%20MedDesk%20-%20Sprint%203.pdf)
 - [Spring Boot](https://docs.spring.io/spring-boot/)
 - [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/)
 - [PostgreSQL](https://www.postgresql.org/docs/)
