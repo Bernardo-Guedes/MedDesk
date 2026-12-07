@@ -85,7 +85,7 @@ public class ProcedimentoCirurgico extends Atendimento{
         if (statusProcedimentoCirurgico != StatusProcedimentoCirurgico.CONCLUIDO) {
             throw new RegraNegocioException("Observações pós-operatórias só podem ser registradas após a conclusão do procedimento");
         }
-        this.observacoesPreOperatorias = Validacoes.textoObrigatorio(observacao, "A observação não pode ser vazia");
+        this.observacoesPosOperatorias = Validacoes.textoObrigatorio(observacao, "A observação não pode ser vazia");
     }
 
     public void iniciar() {
