@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
-import { Stethoscope } from "lucide-react";
+import { CalendarClock, Check, CheckCircle2, ClipboardList, FileText, Play, Stethoscope, UserRoundX, UserRoundPlus, X } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import TituloPagina from "@/components/estrutura/TituloPagina";
 import CampoInformacao from "@/components/interface/CampoInformacao";
 import SituacaoAtendimento, { type TipoSituacaoAtendimento } from "@/components/interface/SituacaoAtendimento";
-import { BotaoPerigo, BotaoPrincipal, BotaoSecundario } from "@/components/interface/Botao";
+import { Botao, BotaoPrincipal, BotaoSecundario } from "@/components/interface/Botao";
 import { Carregando, MensagemErro } from "@/components/interface/EstadoCarregamento";
 import { mensagemDeErro, useApi } from "@/hooks/useApi";
 import { consultasService, type Consulta } from "@/services/consultas";
@@ -268,57 +268,64 @@ function DetalhesConsulta() {
                 </button>
               </div>
             ) : (
-              <div className="flex flex-col justify-between gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:flex-wrap sm:items-center">
-                <div className="flex flex-wrap gap-3">
-                  {pode("cancelar") && (
-                    <BotaoPerigo texto="Cancelar Consulta" disabled={enviando} onClick={() => executar(() => consultasService.cancelar(consulta.id))} />
-                  )}
-                  {pode("ausencia") && (
-                    <BotaoSecundario texto="Registrar ausência" disabled={enviando} onClick={() => executar(() => consultasService.ausencia(consulta.id))} />
-                  )}
-                  {pode("reagendar") && !reagendando && (
-                    <BotaoSecundario
-                      texto="Reagendar"
-                      disabled={enviando}
-                      onClick={() => {
-                        setNovaData(consulta.data);
-                        setNovoHorario(formatarHora(consulta.horario));
-                        setReagendando(true);
-                      }}
-                    />
-                  )}
-                </div>
-                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                  {pode("confirmar") && (
-                    <BotaoSecundario texto="Confirmar" disabled={enviando} onClick={() => executar(() => consultasService.confirmar(consulta.id))} />
-                  )}
-                  {pode("iniciar") && (
-                    <BotaoPrincipal texto="Iniciar atendimento" disabled={enviando} onClick={() => executar(() => consultasService.iniciar(consulta.id))} />
-                  )}
-                  {pode("observacoes") && (
-                    <button
-                      type="button"
-                      disabled={enviando || !textoObservacao.trim()}
-                      onClick={() => executar(() => consultasService.observacoes(consulta.id, textoObservacao))}
-                      className="rounded-full border-2 border-destaque px-6 py-3 font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      Salvar Observações
-                    </button>
-                  )}
-                  {pode("encaminhar") && consulta.modalidade === "CONSULTA_ROTINA" && !encaminhando && (
-                    <BotaoSecundario texto="Encaminhar" disabled={enviando} onClick={() => setEncaminhando(true)} />
-                  )}
-                  {pode("concluir") && (
-                    <button
-                      type="button"
-                      disabled={enviando}
-                      onClick={() => executar(() => consultasService.concluir(consulta.id))}
-                      className="rounded-full bg-emerald-500 px-6 py-3 font-bold text-white transition-colors hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      Concluir Consulta
-                    </button>
-                  )}
-                </div>
+              <div className="flex flex-col gap-6 border-t border-slate-200 pt-5">
+                {(pode("confirmar") || pode("iniciar") || pode("observacoes") || pode("concluir")
+                  || (pode("encaminhar") && consulta.modalidade === "CONSULTA_ROTINA" && !encaminhando)) && (
+                  <section aria-labelledby="acoes-atendimento" className="flex flex-col gap-3">
+                    <h3 id="acoes-atendimento" className="flex items-center gap-2 text-sm font-semibold text-slate-600">
+                      <ClipboardList size={17} aria-hidden="true" className="text-principal" />
+                      Atendimento
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {pode("iniciar") && (
+                        <BotaoPrincipal compacto icone={Play} texto="Iniciar atendimento" disabled={enviando}
+                          onClick={() => executar(() => consultasService.iniciar(consulta.id))} />
+                      )}
+                      {pode("confirmar") && (
+                        <Botao variante="successSoft" compacto icone={Check} texto="Confirmar" disabled={enviando}
+                          onClick={() => executar(() => consultasService.confirmar(consulta.id))} />
+                      )}
+                      {pode("observacoes") && (
+                        <Botao variante="neutral" compacto icone={FileText} texto="Salvar Observações"
+                          disabled={enviando || !textoObservacao.trim()}
+                          onClick={() => executar(() => consultasService.observacoes(consulta.id, textoObservacao))} />
+                      )}
+                      {pode("encaminhar") && consulta.modalidade === "CONSULTA_ROTINA" && !encaminhando && (
+                        <Botao variante="info" compacto icone={UserRoundPlus} texto="Encaminhar" disabled={enviando}
+                          onClick={() => setEncaminhando(true)} />
+                      )}
+                      {pode("concluir") && (
+                        <Botao variante="success" compacto icone={CheckCircle2} texto="Concluir Consulta" disabled={enviando}
+                          onClick={() => executar(() => consultasService.concluir(consulta.id))} />
+                      )}
+                    </div>
+                  </section>
+                )}
+                {(pode("cancelar") || pode("ausencia") || (pode("reagendar") && !reagendando)) && (
+                  <section aria-labelledby="acoes-agendamento" className="flex flex-col gap-3">
+                    <h3 id="acoes-agendamento" className="flex items-center gap-2 text-sm font-semibold text-slate-600">
+                      <CalendarClock size={17} aria-hidden="true" className="text-slate-500" />
+                      Gerenciar agendamento
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {pode("reagendar") && !reagendando && (
+                        <Botao variante="neutral" compacto icone={CalendarClock} texto="Reagendar" disabled={enviando} onClick={() => {
+                          setNovaData(consulta.data);
+                          setNovoHorario(formatarHora(consulta.horario));
+                          setReagendando(true);
+                        }} />
+                      )}
+                      {pode("ausencia") && (
+                        <Botao variante="warning" compacto icone={UserRoundX} texto="Registrar ausência" disabled={enviando}
+                          onClick={() => executar(() => consultasService.ausencia(consulta.id))} />
+                      )}
+                      {pode("cancelar") && (
+                        <Botao variante="dangerOutline" compacto icone={X} texto="Cancelar Consulta" disabled={enviando}
+                          onClick={() => executar(() => consultasService.cancelar(consulta.id))} />
+                      )}
+                    </div>
+                  </section>
+                )}
               </div>
             )}
           </div>
