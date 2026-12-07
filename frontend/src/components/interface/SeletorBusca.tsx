@@ -1,5 +1,5 @@
 import { Combobox } from "@base-ui/react/combobox";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, LoaderCircle } from "lucide-react";
 
 interface SeletorBuscaProps {
   id: string;
@@ -9,6 +9,7 @@ interface SeletorBuscaProps {
   opcoes: string[];
   placeholder: string;
   mensagemVazia: string;
+  carregando?: boolean;
   required?: boolean;
   disabled?: boolean;
 }
@@ -21,6 +22,7 @@ function SeletorBusca({
   opcoes,
   placeholder,
   mensagemVazia,
+  carregando = false,
   required = false,
   disabled = false,
 }: SeletorBuscaProps) {
@@ -46,13 +48,19 @@ function SeletorBusca({
             required={required}
             disabled={disabled}
           />
-          <Combobox.Trigger
-            aria-label={`Mostrar opções de ${rotulo.toLowerCase()}`}
-            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-principal outline-none hover:bg-blue-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-destaque disabled:cursor-not-allowed"
-            disabled={disabled}
-          >
-            <ChevronDown size={18} aria-hidden="true" />
-          </Combobox.Trigger>
+          {carregando ? (
+            <span role="status" aria-label={`Carregando ${rotulo.toLowerCase()}`} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-principal">
+              <LoaderCircle size={18} aria-hidden="true" className="animate-spin" />
+            </span>
+          ) : (
+            <Combobox.Trigger
+              aria-label={`Mostrar opções de ${rotulo.toLowerCase()}`}
+              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-principal outline-none hover:bg-blue-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-destaque disabled:cursor-not-allowed"
+              disabled={disabled}
+            >
+              <ChevronDown size={18} aria-hidden="true" />
+            </Combobox.Trigger>
+          )}
         </Combobox.InputGroup>
         <Combobox.Portal>
           <Combobox.Positioner sideOffset={6} className="z-50">

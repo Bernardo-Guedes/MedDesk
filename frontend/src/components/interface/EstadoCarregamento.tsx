@@ -1,10 +1,12 @@
 import { Link } from "react-router";
+import { LoaderCircle } from "lucide-react";
 
 export function Carregando({ texto = "Carregando..." }: { texto?: string }) {
   return (
-    <p role="status" className="m-5 rounded-xl bg-white p-5 text-slate-600 md:m-8">
-      {texto}
-    </p>
+    <div role="status" className="m-5 flex items-center gap-3 rounded-xl bg-white p-5 text-slate-600 md:m-8">
+      <LoaderCircle size={20} aria-hidden="true" className="shrink-0 animate-spin text-principal" />
+      <span>{texto}</span>
+    </div>
   );
 }
 

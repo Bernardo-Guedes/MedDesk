@@ -179,6 +179,7 @@ function FormularioAtendimento() {
             opcoes={opcoesPacientes}
             placeholder={pacientes.carregando ? "Carregando pacientes..." : "Digite para pesquisar ou selecione o paciente..."}
             mensagemVazia={pacientes.carregando ? "Carregando pacientes..." : "Nenhum paciente encontrado."}
+            carregando={pacientes.carregando}
             required
             disabled={pacientes.carregando}
           />
@@ -249,8 +250,9 @@ function FormularioAtendimento() {
             valor={profissionalTexto}
             onChange={setProfissionalTexto}
             opcoes={listaProfissionais.map(textoProfissional)}
-            placeholder="Digite para pesquisar o profissional..."
-            mensagemVazia="Nenhum profissional encontrado."
+            placeholder={profissionais.carregando ? "Carregando profissionais..." : "Digite para pesquisar o profissional..."}
+            mensagemVazia={profissionais.carregando ? "Carregando profissionais..." : "Nenhum profissional encontrado."}
+            carregando={profissionais.carregando}
             required
           />
         {avisoProfissionais && <p className="text-sm text-slate-600">{avisoProfissionais}</p>}
