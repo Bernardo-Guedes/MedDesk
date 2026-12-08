@@ -122,8 +122,12 @@ O PostgreSQL foi escolhido por ser um banco relacional maduro, com suporte amplo
 O domínio usa herança e polimorfismo para representar profissionais e modalidades de atendimento. As entidades JPA incluem pacientes, profissionais, atendimentos, internações, quartos e salas cirúrgicas.
 
 | Diagrama UML — Sprint 1 | Diagrama UML — Sprint 2 | Diagrama UML — Sprint 3 |
-| :---: | :---: |
+| :---: | :---: | :---: |
 | [Visualizar PDF](docs/Diagrama%20UML%20Sprint%201.pdf) | [Visualizar PDF](docs/Diagrama%20UML%20Sprint%202.pdf) | [Visualizar PDF](docs/Diagrama%20UML%20Sprint%203.pdf) |
+
+| Cartões CRC — Sprint 1 | Cartões CRC — Sprint 2 | Cartões CRC — Sprint 3 |
+| :---: | :---: | :---: |
+| [Visualizar PDF](docs/Cartões%20CRC%20-%20MedDesk%20-%20Sprint%201.pdf) | [Visualizar PDF](docs/Cartões%20CRC%20-%20MedDesk%20-%20Sprint%202.pdf) | [Visualizar PDF](docs/Cartões%20CRC%20-%20MedDesk%20-%20Sprint%203.pdf) |
 
 ---
 
